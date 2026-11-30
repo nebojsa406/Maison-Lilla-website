@@ -33,25 +33,12 @@ app.set("trust proxy", 1);
 
 //-------routes-------\\
 
-//appointment routes
-const appointmentRoutes = require("./routes/appointments");
-app.use("/appointments", appointmentRoutes);
-
 //user routes
 const userRoutes = require("./routes/userRoutes");
 app.use("/user", userRoutes);
 
 //service routes
-const serviceRoutes = require("./routes/servicesRoutes");
-app.use("/services", serviceRoutes);
 
-//location routes
-const locationRoutes = require("./routes/locationRoutes");
-app.use("/location", locationRoutes);
-
-//gallery routes
-const galleryRoutes = require("./routes/galleryRoutes");
-app.use("/gallery", galleryRoutes);
 
 
 app.use(notFoundHandler);
