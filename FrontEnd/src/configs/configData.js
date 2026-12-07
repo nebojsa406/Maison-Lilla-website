@@ -10,10 +10,5 @@ export const configData = {
         line: '#eddde3',
         serif: "'Instrument Serif', Georgia, 'Times New Roman', serif",
         sans: "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
-    },
-    header: {
-        titleTxt: "Maison Lilla",
-        servicesArray: ["services", "gallery", "location"],
-        contactBtnTxt: "get in touch"
     }
 }
