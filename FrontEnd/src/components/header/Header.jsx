@@ -1,29 +1,31 @@
-import "./Header.css";
+import styles from "./Header.module.css";
 
 import { Link } from "react-router-dom";
 
 export function Header() {
   return (
-    <header className="header">
-      <Link className="left" to="/">
-        <img src="" />
+    <header className={styles.header}>
+      <Link className={styles.left} to="/">
+        HOME
       </Link>
 
-      <div className="mid">
-        <Link className="link" to="/location">
+      <div className={styles.mid}>
+        <Link className={styles.link} to="/location">
           Location
         </Link>
-        <Link className="link" to="/gallery">
+        <Link className={styles.link} to="/gallery">
           Gallery
         </Link>
-        <Link className="link" to="/services">
+        <Link className={styles.link} to="/services">
           Services
         </Link>
       </div>
 
-      <Link className="booking" to="/booking">
-        Booking
-      </Link>
+      <div className={styles.right}>
+        <Link className={styles.booking} to="/booking">
+          Booking
+        </Link>
+      </div>
     </header>
   );
 }
