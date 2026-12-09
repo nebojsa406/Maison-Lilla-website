@@ -3,9 +3,9 @@
   min-height: 70vh;
   box-sizing: border-box;
   padding: 15px;
-  border: 1px solid var(--border4);
+  border: 1px solid rgb(77, 77, 77);
   border-radius: 6px;
-  background: var(--bg1);
+  background: var rgb(156, 156, 156);
   display: flex;
   align-items: center;
   justify-content: top;
@@ -14,7 +14,7 @@
 
 .admin_panel h2 {
   margin: 0;
-  color: var(--txt1);
+  color: black;
   font-family: "Work Sans", sans-serif;
   font-size: 24px;
   font-weight: 600;
@@ -45,9 +45,9 @@
   appearance: none;
   min-height: 42px;
   padding: 10px 18px;
-  border: 1px solid var(--sage4);
+  border: 1px solid rgb(50, 50, 50);
   border-radius: 999px;
-  background: var(--sage2);
+  background: transparent;
   box-shadow: var(--shadow1);
   color: var(--txt5);
   cursor: pointer;
@@ -64,14 +64,13 @@
 }
 
 .apc_buttons_div .btn:hover:not(:disabled) {
-  border-color: var(--sage3);
-  background: var(--sage3);
-  box-shadow: var(--shadow2);
+  background: rgb(202, 202, 202);
+  box-shadow: gray;
   transform: translateY(-1px);
 }
 
 .apc_buttons_div .btn:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid rgb(83, 83, 83);
   outline-offset: 3px;
 }
 
