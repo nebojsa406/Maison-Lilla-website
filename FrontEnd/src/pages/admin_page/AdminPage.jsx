@@ -23,10 +23,7 @@ export default function AdminPage() {
       {activeEdit === "location" ? <LocationEditor /> : null}
       {activeEdit === "services" ? <ServicesEditor /> : null}
 
-      <div>
-        <h3>Appointments</h3>
-        <AppointmentEditor />
-      </div>
+      <AppointmentEditor />
     </div>
   );
 }

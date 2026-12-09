@@ -1,11 +1,11 @@
 .admin_panel {
-  width: 100vh;
-  min-height: 70vh;
+  width: 80vw;
+  min-height: 80vh;
   box-sizing: border-box;
   padding: 15px;
-  border: 1px solid rgb(77, 77, 77);
+  border: 1px solid rgba(77, 77, 77, 0.144);
   border-radius: 6px;
-  background: var rgb(156, 156, 156);
+  background: rgba(200, 200, 200, 0.095);
   display: flex;
   align-items: center;
   justify-content: top;
@@ -113,7 +113,7 @@
 }
 
 .apc_appointments {
-  background: var(--bg2);
+  background: #f2f2f2b8;
   border-radius: 6px;
   flex: 1;
   width: 100%;
