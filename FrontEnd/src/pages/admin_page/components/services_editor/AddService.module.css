@@ -1,0 +1,48 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+}
+
+.info_container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+}
+
+.short_info_container {
+  flex: 1;
+  margin-left: 30px;
+  padding-left: 15px;
+  background-color: #dbdbdb3f;
+}
+
+.short_info {
+  border: none;
+  border-bottom: 1px solid black;
+  background-color: transparent;
+  font-size: 24px;
+  padding: 5px;
+  width: 70%;
+}
+
+/*  */
+
+.long_info_container {
+  flex: 1;
+  margin-right: 30px;
+  padding-left: 15px;
+  background-color: #dbdbdb3f;
+}
+
+.long_info {
+  border: 1px solid black;
+  background-color: transparent;
+  font-size: 24px;
+  padding: 5px;
+  width: 70%;
+}

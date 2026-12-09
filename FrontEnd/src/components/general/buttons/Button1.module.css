@@ -1,0 +1,9 @@
+.button {
+  font-size: 28px;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 30px;
+  margin: 5px 3px;
+  background-color: #6b6b6b3a;
+}

@@ -1,5 +1,11 @@
 import { useState } from "react";
 import styles from "./AdminPage.module.css";
+
+import Button1 from "../../components/general/buttons/Button1";
+
+import InfoEditor from "./components/info_editor/InfoEditor";
+import LocationEditor from "./components/location_editor/LocationEditor";
+import ServicesEditor from "./components/services_editor/ServicesEditor";
 import AppointmentEditor from "./components/appointments_editor/AppointmentEditor";
 
 export default function AdminPage() {
@@ -7,20 +13,15 @@ export default function AdminPage() {
 
   return (
     <div className={styles.admin_page}>
-      <h1>HALLOOOOO</h1>
       <div className={styles.edit_buttons_container}>
-        <EditButton name="hero" setActive={setActiveEdit} />
-        <EditButton name="location" setActive={setActiveEdit} />
-        <EditButton name="gallery" setActive={setActiveEdit} />
-        <EditButton name="services" setActive={setActiveEdit} />
-        <EditButton name="booking" setActive={setActiveEdit} />
+        <Button1 name="location" setActive={setActiveEdit} />
+        <Button1 name="info" setActive={setActiveEdit} />
+        <Button1 name="services" setActive={setActiveEdit} />
       </div>
 
-      {activeEdit === "hero" ? <HeroEdit /> : null}
-      {activeEdit === "location" ? <LocationEdit /> : null}
-      {activeEdit === "gallery" ? <GalleryEdit /> : null}
-      {activeEdit === "services" ? <ServicesEdit /> : null}
-      {activeEdit === "booking" ? <BookingEdit /> : null}
+      {activeEdit === "info" ? <InfoEditor /> : null}
+      {activeEdit === "location" ? <LocationEditor /> : null}
+      {activeEdit === "services" ? <ServicesEditor /> : null}
 
       <div>
         <h3>Appointments</h3>
@@ -29,18 +30,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-// ----------------------------------
-
-function EditButton({ name, setActive }) {
-  return (
-    <button
-      className={styles.edit_button}
-      onClick={() => setActive((prev) => (prev === name ? null : name))}
-    >
-      {name}
-    </button>
-  );
-}
-
-// ----------------------------------
