@@ -1,0 +1,230 @@
+.admin_panel {
+  width: 100vh;
+  min-height: 70vh;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid var(--border4);
+  border-radius: 6px;
+  background: var(--bg1);
+  display: flex;
+  align-items: center;
+  justify-content: top;
+  flex-direction: column;
+}
+
+.admin_panel h2 {
+  margin: 0;
+  color: var(--txt1);
+  font-family: "Work Sans", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.admin_panel_content {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: top;
+  align-items: center;
+}
+
+.apc_buttons_div {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+}
+
+.apc_buttons_div .btn {
+  align-self: center;
+  appearance: none;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--sage4);
+  border-radius: 999px;
+  background: var(--sage2);
+  box-shadow: var(--shadow1);
+  color: var(--txt5);
+  cursor: pointer;
+  font-family: var(--font3);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.apc_buttons_div .btn:hover:not(:disabled) {
+  border-color: var(--sage3);
+  background: var(--sage3);
+  box-shadow: var(--shadow2);
+  transform: translateY(-1px);
+}
+
+.apc_buttons_div .btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.apc_buttons_div .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.apc_buttons_div .date_input {
+  box-sizing: border-box;
+  width: 180px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border4);
+  border-radius: 10px;
+  background: var(--bg2);
+  box-shadow: var(--shadow1);
+  color: var(--txt1);
+  color-scheme: light;
+  font-family: var(--font3);
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.apc_buttons_div .date_input:hover:not(:disabled) {
+  border-color: var(--sage3);
+}
+
+.apc_buttons_div .date_input:focus-visible {
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.apc_buttons_div .date_input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.apc_appointments {
+  background: var(--bg2);
+  border-radius: 6px;
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-items: start;
+  padding: 15px 15px;
+  margin-top: 15px;
+  scrollbar-color: var(--gold) var(--bg2);
+  scrollbar-width: thin;
+  gap: 7px;
+}
+
+.apc_appointments.has_scroll {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.apc_appointments::-webkit-scrollbar {
+  width: 6px;
+}
+
+.apc_appointments::-webkit-scrollbar-track {
+  background: var(--bg2);
+}
+
+.apc_appointments::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.apc_buttons_div button.btn:nth-of-type(2) {
+  width: 160px;
+  min-height: 42px;
+  overflow-wrap: break-word;
+  padding: 8px 12px;
+}
+
+.apc_buttons_div .btn[aria-pressed="true"] {
+  border-color: var(--clay);
+  background-color: var(--gold);
+  color: var(--txt1);
+  box-shadow: var(--shadow1);
+}
+
+@media (max-width: 740px) {
+  .admin_panel {
+    top: calc(var(--site-header-height) + 70px);
+    left: 1.25rem;
+    width: calc(100vw - 2.5rem);
+    height: calc(100vh - var(--site-header-height) - 85px);
+    min-height: 320px;
+    max-height: calc(100vh - var(--site-header-height) - 85px);
+    transform: none;
+  }
+
+  .admin_panel_content {
+    padding: 4px 0;
+  }
+
+  .admin_panel h2 {
+    font-size: 20px;
+  }
+
+  .apc_buttons_div {
+    width: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .apc_buttons_div .date_input,
+  .apc_buttons_div .btn {
+    width: min(100%, 240px);
+  }
+
+  .apc_buttons_div .date_input {
+    padding: 8px 12px;
+  }
+
+  .apc_buttons_div .btn {
+    min-height: 40px;
+    height: auto;
+    padding: 8px 14px;
+  }
+
+  .apc_buttons_div button.btn:nth-of-type(2) {
+    width: min(100%, 240px);
+    padding: 8px 12px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .apc_appointments {
+    flex: 0 1 auto;
+    width: 100%;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    align-content: start;
+    margin-top: 8px;
+    padding: 10px;
+  }
+
+  .apc_appointments.has_mobile_scroll {
+    max-height: 380px;
+    overflow-y: auto;
+  }
+}

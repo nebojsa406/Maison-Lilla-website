@@ -1,0 +1,219 @@
+.appointment_results_card {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  gap: 20px;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--border4);
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  background: var(--bg4);
+  color: var(--txt1);
+  font-family: "Work Sans", sans-serif;
+  font-size: 14px;
+}
+
+.appointment_results_card.appointment_popout_card {
+  align-items: stretch;
+  min-height: 420px;
+  gap: 32px;
+  padding: 32px;
+  border-left-width: 4px;
+  border-radius: 5px;
+  box-shadow: var(--shadow1);
+}
+
+.appointment_popout_card .appointment_results_card_info_div {
+  flex: 0 0 40%;
+  justify-content: center;
+  gap: 12px;
+}
+
+.appointment_popout_card .appointment_results_card_info_div p:first-child {
+  margin-bottom: 8px;
+  font-size: 22px;
+}
+
+.appointment_popout_card
+  .appointment_results_card_info_div
+  p:not(:first-child) {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.appointment_popout_card .appointment_results_card_details {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.appointment_popout_card .appointment_results_card_details > p:first-child {
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-family: "Space Mono", monospace;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.appointment_popout_card .appointment_card_details_content {
+  height: 250px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.appointment_card_details_content {
+  height: 100px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--gold) var(--bg2);
+  scrollbar-width: thin;
+}
+
+.appointment_card_details_content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.appointment_card_details_content::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.appointment_results_card_info_div {
+  display: flex;
+  flex-direction: column;
+}
+
+.details_show_more_btn {
+  appearance: none;
+  background: var(--bg);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--gold);
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.appointment_results_card p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.appointment_results_card p:first-child {
+  grid-column: 1 / -1;
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.appointment_results_card p:not(:first-child) {
+  color: var(--txt2);
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.appointment_results_card .appointment_card_phone {
+  letter-spacing: 0.06em;
+  word-spacing: 0.25em;
+}
+
+.appointment_results_card:hover {
+  border-color: var(--gold);
+  background: var(--bg3);
+}
+
+.appointment_done {
+  border: 1px solid var(--border4);
+  background: var(--bg2);
+}
+
+.appointment_admin_card {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+  min-width: 0;
+  height: auto;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.appointment_admin_card .appointment_results_card_info_div {
+  flex: 0 0 42%;
+}
+
+.appointment_admin_card .appointment_results_card_details {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.appointment_results_card.admin_selected_card {
+  border: 2px solid var(--gold);
+  background: var(--extra2);
+}
+
+.apc_appointments .appointment_results_card p {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.apc_appointments .appointment_results_card p:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 740px) {
+  .apc_appointments .appointment_results_card {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .appointment_results_card .appointment_card_details_content {
+    height: 60px;
+  }
+
+  .apc_appointments .appointment_results_card p:first-child {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .appointment_results_card.appointment_popout_card {
+    flex-direction: column;
+    min-height: 0;
+    gap: 18px;
+    padding: 20px 16px;
+  }
+
+  .appointment_popout_card .appointment_results_card_info_div {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .appointment_popout_card .appointment_results_card_info_div p:first-child {
+    font-size: 19px;
+  }
+
+  .appointment_popout_card
+    .appointment_results_card_info_div
+    p:not(:first-child) {
+    font-size: 13px;
+  }
+
+  .appointment_popout_card .appointment_card_details_content {
+    height: auto;
+    max-height: 180px;
+  }
+}
