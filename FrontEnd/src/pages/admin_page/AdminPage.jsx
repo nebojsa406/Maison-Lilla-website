@@ -1,5 +1,5 @@
 import styles from "./AdminPage.module.css";
-import Appointment from "./components/Appointment";
+import Appointment from "./components/Appointments/Appointment";
 
 export default function AdminPage() {
   return (
