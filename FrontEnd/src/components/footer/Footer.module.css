@@ -1,0 +1,226 @@
+.footer {
+    --footer-background: #ffffff;
+    --footer-border: rgba(0, 0, 0, 0.12);
+    --footer-muted: #6b7280;
+    --footer-text: #333333;
+    --footer-heading: #111111;
+
+    margin-top: 200px;
+    background-color: var(--footer-background);
+    color: var(--footer-text);
+    padding: 60px 40px 30px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-top: 1px solid var(--footer-border);
+}
+
+.footer_content {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 20px;
+}
+
+.footer_logo_section {
+    grid-column: span 1;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 0;
+    margin: 0;
+}
+
+.footer_logo_section .footer_description {
+    color: var(--footer-muted);
+}
+
+.footer_logo_section_inner {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.footer_logo_text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+}
+
+.footer_logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer_logo_image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: var(--footer-muted);
+}
+
+.logo_text {
+    color: var(--footer-heading);
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.footer_title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--footer-heading);
+    margin: 0 0 0 0;
+}
+
+.footer_subtitle {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--footer-muted);
+    margin: 0 0 0px 0;
+    text-transform: uppercase;
+}
+
+.footer_description {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--footer-muted);
+    margin: 0;
+}
+
+/* Sections */
+.footer_section {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+}
+
+.footer_heading {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--footer-heading);
+    margin: 0 0 13px 0;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.footer_text {
+    font-size: 13px;
+    color: var(--footer-text);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.footer_link {
+    font-size: 16px;
+    color: rgb(55, 55, 55);
+    font-weight: 500;
+    text-underline-offset: 5px;
+    transition: color 0.3s ease;
+    width: fit-content;
+}
+
+.footer_link:hover {
+    color: black;
+    font-size: 18px;
+}
+
+/* Bottom Footer */
+.footer_bottom {
+    max-width: 1600px;
+    margin: 0 auto;
+    border-top: 1px solid var(--footer-border);
+    padding-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.footer_bottom p {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--footer-muted);
+    margin: 0;
+}
+
+.footer_copyright {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--footer-muted);
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.footer_tagline {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--footer-muted);
+    margin: 0;
+    text-transform: uppercase;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .footer {
+        padding: 40px 20px 30px;
+    }
+
+    .footer_content {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .footer_logo_section {
+        grid-column: span 2;
+    }
+
+    .footer_bottom {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer {
+        padding-top: 20px;
+        padding-bottom: 15px;
+    }
+
+    .footer_content {
+        grid-template-columns: 1fr;
+        row-gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .footer_logo_section {
+        grid-column: span 1;
+        gap: 12.5px;
+    }
+
+    .footer_logo {
+        width: 25px;
+        height: 25px;
+    }
+
+    .footer_logo_text,
+    .footer_section {
+        gap: 6.5px;
+    }
+
+    .footer_heading {
+        margin-bottom: 6.5px;
+    }
+
+    .footer_bottom {
+        padding-top: 15px;
+    }
+}

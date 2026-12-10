@@ -9,12 +9,14 @@ import GalleryPage from "./pages/gallery_page/GalleryPage.jsx";
 import ServicesPage from "./pages/service_page/ServicePage.jsx";
 import BookingPage from "./pages/booking_page/BookingPage.jsx";
 import AdminPage from "./pages/admin_page/AdminPage.jsx";
+import Footer from "./components/footer/Footer.jsx";
 
 function Layout() {
   return (
     <div className="app">
       <Header configData={configData.header} />
       <Outlet />
+      <Footer />
     </div>
   );
 }
