@@ -8,46 +8,57 @@ export default function LocationEditor() {
       <h1>EDIT LOCATION</h1>
 
       <div className={styles.info_container}>
-        <div className={styles.short_info_container}>
-          <p>tst1</p>
+        <h2>MAIN LOCATION INFO</h2>
 
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-          <p>tst1</p>
+        <div className={styles.main_info_container}>
+          <div className={styles.main_img_info_container}>
+            <div className={styles.main_img}></div>
+            <div className={styles.imgs_container}></div>
+          </div>
 
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-        </div>
+          <div className={styles.main_txt_info_container}>
+            <div className={styles.short_info_container}>
+              <p>tst1</p>
 
-        <div className={styles.long_info_container}>
-          <p>tst2</p>
+              <input
+                className={styles.short_info}
+                name="time"
+                value={2}
+                type="number"
+                min="1"
+                placeholder="Service Time"
+              />
+              <p>tst1</p>
 
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-          <p>tst2</p>
+              <input
+                className={styles.short_info}
+                name="time"
+                value={2}
+                type="number"
+                min="1"
+                placeholder="Service Time"
+              />
+            </div>
 
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
+            <div className={styles.long_info_container}>
+              <p>tst2</p>
+
+              <textarea
+                className={styles.long_info}
+                name="shortDescription"
+                rows={3}
+                placeholder="Short Description"
+              />
+              <p>tst2</p>
+
+              <textarea
+                className={styles.long_info}
+                name="shortDescription"
+                rows={3}
+                placeholder="Short Description"
+              />
+            </div>
+          </div>
         </div>
       </div>
 

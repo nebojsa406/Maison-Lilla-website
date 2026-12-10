@@ -41,6 +41,7 @@ const locationSchema = new mongoose.Schema(
             publicId: String,
           },
         ],
+        extra: { type: String, required: false },
       },
     ],
 

@@ -16,7 +16,7 @@ function Layout() {
     <div className="app">
       <Header configData={configData.header} />
       <Outlet />
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }
