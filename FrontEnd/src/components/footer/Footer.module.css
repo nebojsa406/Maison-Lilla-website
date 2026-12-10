@@ -14,15 +14,16 @@
 }
 
 .footer_content {
-    width: 100vw;
+    width: 100%;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 60px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 48px);
     margin-bottom: 20px;
 }
 
 .footer_logo_section {
+    min-width: 0;
     grid-column: span 1;
     display: flex;
     flex-direction: column;
@@ -97,6 +98,7 @@
 
 /* Sections */
 .footer_section {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 60px;
@@ -135,7 +137,6 @@
 
 /* Bottom Footer */
 .footer_bottom {
-    max-width: 1600px;
     margin: 0 auto;
     border-top: 1px solid var(--footer-border);
     padding-top: 30px;
