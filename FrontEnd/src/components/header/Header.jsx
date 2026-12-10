@@ -19,6 +19,10 @@ export function Header() {
         <Link className={styles.link} to="/services">
           Services
         </Link>
+
+        <Link className={styles.link} to="/admin">
+          Admin
+        </Link>
       </div>
 
       <div className={styles.right}>

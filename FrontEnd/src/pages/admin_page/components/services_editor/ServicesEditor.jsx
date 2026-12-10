@@ -10,7 +10,7 @@ export default function ServicesEditor() {
 
   return (
     <div className={styles.editor}>
-      <div className={styles.edit_buttons_container}>
+      <div className={styles.buttons_container}>
         <Button1 name="add" setActive={setEditAction} />
         <Button1 name="edit" setActive={setEditAction} />
         <Button1 name="delete" setActive={setEditAction} />

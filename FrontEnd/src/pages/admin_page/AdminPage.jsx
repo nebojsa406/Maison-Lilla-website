@@ -13,17 +13,17 @@ export default function AdminPage() {
 
   return (
     <div className={styles.admin_page}>
-      <div className={styles.edit_buttons_container}>
+      <div className={styles.buttons_container}>
         <Button1 name="location" setActive={setActiveEdit} />
         <Button1 name="info" setActive={setActiveEdit} />
         <Button1 name="services" setActive={setActiveEdit} />
+        <Button1 name="appointments" setActive={setActiveEdit} />
       </div>
 
       {activeEdit === "info" ? <InfoEditor /> : null}
       {activeEdit === "location" ? <LocationEditor /> : null}
       {activeEdit === "services" ? <ServicesEditor /> : null}
-
-      <AppointmentEditor />
+      {activeEdit === "appointments" ? <AppointmentEditor /> : null}
     </div>
   );
 }
