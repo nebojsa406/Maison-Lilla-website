@@ -10,6 +10,7 @@
   align-items: center;
   justify-content: top;
   flex-direction: column;
+  margin-top: 80px;
 }
 
 .admin_panel h2 {
