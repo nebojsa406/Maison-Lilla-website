@@ -3,58 +3,292 @@ import styles from "./InfoEditor.module.css";
 export default function InfoEditor() {
   return (
     <div className={styles.editor}>
-      <h1>EDIT INFO</h1>
+      <header className={styles.editor_header}>
+        <p>ADMINISTRATION</p>
+        <h1>Edit information</h1>
+        <span>Manage your contact details, social links, and opening hours.</span>
+      </header>
 
       <div className={styles.info_container}>
         <div className={styles.contact_info_container}>
           <div className={styles.personal_info}>
+            <h2>Contact & location</h2>
             <p>Name</p>
             <input
               className={styles.info_input}
-              name="time"
-              type="number"
+              name="Name"
+              type="text"
               min="1"
               placeholder="Name"
             />
-          </div>
 
-          <div className={styles.social_media_info}>
-            <p>TikTok</p>
+            <p>Phone</p>
             <input
               className={styles.info_input}
-              name="time"
-              type="number"
+              name="Phone"
+              type="text"
               min="1"
-              placeholder="TikTok"
+              placeholder="Phone"
             />
-          </div>
-        </div>
 
-        <div className={styles.location_worktime_info_container}>
-          <div className={styles.location_info}>
+            <p>Email</p>
+            <input
+              className={styles.info_input}
+              name="Email"
+              type="text"
+              min="1"
+              placeholder="Email"
+            />
+
+            <div className={styles.spacer1}>
+              <p>space</p>
+              <p>space</p>
+              <p>space</p>
+            </div>
+
             <p>Street</p>
             <input
               className={styles.info_input}
-              name="time"
-              type="number"
+              name="Street"
+              type="text"
+              min="1"
+              placeholder="Street"
+            />
+
+            <p>City</p>
+            <input
+              className={styles.info_input}
+              name="City"
+              type="text"
+              min="1"
+              placeholder="City"
+            />
+
+            <p>Street</p>
+            <input
+              className={styles.info_input}
+              name="Street"
+              type="text"
               min="1"
               placeholder="Street"
             />
           </div>
 
-          <div className={styles.worktime_info}>
-            <p>Mon</p>
+          <div className={styles.social_media_info}>
+            <h2>Social media</h2>
+            <p>TikTok</p>
             <input
               className={styles.info_input}
+              name="TikTok"
+              type="text"
+              min="1"
+              placeholder="TikTok"
+            />
+
+            <p>YouTube</p>
+            <input
+              className={styles.info_input}
+              name="YouTube"
+              type="text"
+              min="1"
+              placeholder="YouTube"
+            />
+
+            <p>Instagram</p>
+            <input
+              className={styles.info_input}
+              name="Instagram"
+              type="text"
+              min="1"
+              placeholder="Instagram"
+            />
+
+            <p>Facebook</p>
+            <input
+              className={styles.info_input}
+              name="Facebook"
+              type="text"
+              min="1"
+              placeholder="Facebook"
+            />
+
+            <p>X</p>
+            <input
+              className={styles.info_input}
+              name="X"
+              type="text"
+              min="1"
+              placeholder="X"
+            />
+
+            <p>LinkedIn</p>
+            <input
+              className={styles.info_input}
+              name="LinkedIn"
+              type="text"
+              min="1"
+              placeholder="LinkedIn"
+            />
+
+            <p>Reddit</p>
+            <input
+              className={styles.info_input}
+              name="Reddit"
+              type="text"
+              min="1"
+              placeholder="Reddit"
+            />
+
+            <p>Snapchat</p>
+            <input
+              className={styles.info_input}
+              name="Snapchat"
+              type="text"
+              min="1"
+              placeholder="Snapchat"
+            />
+
+            <p>Pintrest</p>
+            <input
+              className={styles.info_input}
+              name="Pintrest"
+              type="text"
+              min="1"
+              placeholder="Pintrest"
+            />
+          </div>
+        </div>
+
+        <div className={styles.worktime_info}>
+          <div className={styles.worktime_heading}>
+            <h2>Opening hours</h2>
+            <p>Add a start and end time for each day.</p>
+          </div>
+          <div className={styles.day_container}>
+            <p>monday:</p>
+            <input
+              className={styles.worktime_input}
               name="time"
-              type="number"
+              type="text"
               min="1"
               placeholder="start"
             />
             <input
-              className={styles.info_input}
+              className={styles.worktime_input}
               name="time"
-              type="number"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.day_container}>
+            <p>tuesday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.day_container}>
+            <p>wednesday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.day_container}>
+            <p>thursday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.day_container}>
+            <p>friday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.spacer1}>
+            <p>space</p>
+          </div>
+
+          <div className={styles.day_container}>
+            <p>saturday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+
+          <div className={styles.day_container}>
+            <p>sunday:</p>
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.worktime_input}
+              name="time"
+              type="text"
               min="1"
               placeholder="end"
             />
@@ -62,52 +296,8 @@ export default function InfoEditor() {
         </div>
       </div>
 
-      {/* <div className={styles.info_container}>
-        <div className={styles.short_info_container}>
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-        </div>
-
-        <div className={styles.long_info_container}>
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-        </div>
-      </div> */}
-
       <div className={styles.showcase_container}>
-        <h4>Services Showcase</h4>
+        <h2>Services showcase</h2>
       </div>
     </div>
   );

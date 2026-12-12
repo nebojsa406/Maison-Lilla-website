@@ -1,41 +1,213 @@
 .editor {
+  box-sizing: border-box;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 48px 24px 72px;
+  color: #292929;
+}
+
+.editor_header {
+  width: min(1680px, 100%);
+  margin-bottom: 30px;
+}
+
+.editor_header > p {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.editor_header h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.editor_header > span {
+  display: block;
+  margin-top: 9px;
+  color: #707070;
+  font-size: 15px;
 }
 
 .info_container {
-  min-height: 100vh;
-  width: 100%;
+  box-sizing: border-box;
+  width: min(1680px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 50px;
+  gap: 20px;
 }
-
-/* ---- Contact ----- */
 
 .contact_info_container {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
-.personal_info {
-  flex: 1;
+.personal_info,
+.social_media_info,
+.worktime_info,
+.showcase_container {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid #e4e1dc;
+  border-radius: 12px;
+  background: #faf9f7;
+  box-shadow: 0 4px 16px rgba(35, 32, 27, 0.04);
 }
 
+.personal_info,
 .social_media_info {
-  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 5px;
 }
 
-/*  ----------------------------------- */
+.personal_info h2,
+.social_media_info h2,
+.worktime_heading h2,
+.showcase_container h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.personal_info p,
+.social_media_info p {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.info_input,
+.worktime_input {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dedbd5;
+  border-radius: 7px;
+  background: #fff;
+  color: #292929;
+  font: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
 
 .info_input {
-  border: none;
-  border-bottom: 1px solid black;
-  background-color: transparent;
-  font-size: 24px;
-  padding: 5px;
-  width: 95%;
+  width: 100%;
+}
+
+.info_input::placeholder,
+.worktime_input::placeholder {
+  color: #a09d97;
+}
+
+.info_input:focus,
+.worktime_input:focus {
+  border-color: #77736c;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(100, 96, 88, 0.12);
+}
+
+.spacer1 {
+  display: none;
+}
+
+.worktime_info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.worktime_heading {
+  margin-bottom: 5px;
+}
+
+.worktime_heading h2 {
+  margin-bottom: 5px;
+}
+
+.worktime_heading p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.day_container {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) repeat(2, minmax(120px, 180px));
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #ebe8e3;
+}
+
+.day_container:last-child {
+  border-bottom: 0;
+}
+
+.day_container p {
+  margin: 0;
+  color: #45433f;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.showcase_container h2 {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .editor {
+    padding: 34px 16px 48px;
+  }
+
+  .contact_info_container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .personal_info,
+  .social_media_info,
+  .worktime_info,
+  .showcase_container {
+    padding: 20px;
+  }
+
+  .day_container {
+    grid-template-columns: minmax(90px, 1fr) repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .worktime_input {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .day_container {
+    grid-template-columns: minmax(74px, 0.8fr) repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .day_container p {
+    font-size: 12px;
+  }
+
+  .worktime_input {
+    padding: 0 8px;
+    font-size: 12px;
+  }
 }

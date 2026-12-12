@@ -26,6 +26,34 @@ export const tempLocation = {
       url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
       publicId: "temp-west-chester-exterior",
     },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
+    {
+      url: "https://kenje-group.co.jp/upload/save_images/salon/131/131_salonPhoto1_l.jpg",
+      publicId: "temp-west-chester-exterior",
+    },
   ],
 
   section: [
