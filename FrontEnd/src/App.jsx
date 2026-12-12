@@ -1,6 +1,7 @@
 import "./App.css";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { Header } from "./components/header/Header.jsx";
+import { ToastContainer } from "react-toastify";
 
 import HomePage from "./pages/home_page/HomePage.jsx";
 import LocationPage from "./pages/location_page/Locationpage.jsx";
@@ -15,6 +16,7 @@ function Layout() {
     <div className="app">
       <Header />
       <Outlet />
+      <ToastContainer />
       <Footer />
     </div>
   );

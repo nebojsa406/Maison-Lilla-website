@@ -1,0 +1,75 @@
+.appointment_results_template {
+    position: fixed;
+    top: calc(var(--site-header-height) + 125px);
+    right: 3rem;
+    z-index: 9;
+    width: min(100% - 6rem, 512px);
+    max-height: calc(100vh - var(--site-header-height) - 132px);
+    min-height: 180px;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--border4);
+    border-radius: 6px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.appointment_results_template_inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: hidden;
+    padding-right: 4px;
+    scrollbar-color: var(--txt2) transparent;
+    scrollbar-width: thin;
+}
+
+.appointment_results_template_inner.has_scroll {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.appointment_results_template_inner::-webkit-scrollbar {
+    width: 6px;
+}
+
+.appointment_results_template_inner::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.appointment_results_template_inner::-webkit-scrollbar-thumb {
+    background: var(--txt2);
+    border-radius: 999px;
+}
+
+.close_appointments_btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--txt1);
+    background: var(--border3);
+    border: 1px solid var(--txt2);
+    border-radius: 2px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.close_appointments_btn:hover,
+.close_appointments_btn:focus-visible {
+    color: var(--txt1);
+    background: var(--bg3);
+    outline: none;
+}
+
+@media (max-width: 700px) {
+    .appointment_results_template {
+        top: calc(var(--site-header-height) + 150px);
+        right: 1.25rem;
+        width: calc(100% - 2.5rem);
+        max-height: calc(100vh - var(--site-header-height) - 157px);
+    }
+}
