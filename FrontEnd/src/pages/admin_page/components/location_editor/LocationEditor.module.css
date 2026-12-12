@@ -30,6 +30,14 @@
   gap: 25px;
 }
 
+.main_btns_container {
+  margin-right: 100px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 30px;
+}
+
 /* -- I -- */
 
 .main_img_info_container {
@@ -128,10 +136,6 @@
 
 /* -------- section ---------- */
 
-.section_info_container {
-  margin-bottom: 150px;
-}
-
 .section_selector {
   width: 100%;
   display: flex;
@@ -149,12 +153,31 @@
   margin: 0px;
   width: 500px;
   height: 300px;
+  cursor: pointer;
+
+  transition: all 1s;
 }
 
 .section_btn h2 {
   position: absolute;
   color: white;
   font-size: 30px;
+}
+
+.section_btn:hover {
+  border: white;
+}
+
+.section_info_container {
+  width: 90%;
+}
+
+.section_btns_container {
+  margin: 0px 50px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 30px;
 }
 
 /*  ------------------------------------------------------  */
@@ -168,4 +191,15 @@
 
 .spacer1 {
   color: transparent;
+}
+
+.btn {
+  font-size: 41px;
+  font-weight: bold;
+  color: whitesmoke;
+
+  padding: 10px 50px;
+  border: none;
+  border-radius: 999px;
+  background-color: #b7b7b7;
 }
