@@ -9,37 +9,31 @@
   min-height: 100vh;
   width: 100%;
   display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+/* ---- Contact ----- */
+
+.contact_info_container {
+  width: 100%;
+  display: flex;
   flex-direction: row;
-  gap: 5px;
 }
 
-/* -- S -- */
-
-.short_info_container {
+.personal_info {
   flex: 1;
-  margin: 30px;
-  padding: 15px;
 }
 
-.short_info {
+.social_media_info {
+  flex: 1;
+}
+
+/*  ----------------------------------- */
+
+.info_input {
   border: none;
   border-bottom: 1px solid black;
-  background-color: transparent;
-  font-size: 24px;
-  padding: 5px;
-  width: 95%;
-}
-
-/* -- L -- */
-
-.long_info_container {
-  flex: 1;
-  margin: 30px;
-  padding: 15px;
-}
-
-.long_info {
-  border: 1px solid black;
   background-color: transparent;
   font-size: 24px;
   padding: 5px;

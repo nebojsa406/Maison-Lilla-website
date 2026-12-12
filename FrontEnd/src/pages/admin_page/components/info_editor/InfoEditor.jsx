@@ -6,6 +6,63 @@ export default function InfoEditor() {
       <h1>EDIT INFO</h1>
 
       <div className={styles.info_container}>
+        <div className={styles.contact_info_container}>
+          <div className={styles.personal_info}>
+            <p>Name</p>
+            <input
+              className={styles.info_input}
+              name="time"
+              type="number"
+              min="1"
+              placeholder="Name"
+            />
+          </div>
+
+          <div className={styles.social_media_info}>
+            <p>TikTok</p>
+            <input
+              className={styles.info_input}
+              name="time"
+              type="number"
+              min="1"
+              placeholder="TikTok"
+            />
+          </div>
+        </div>
+
+        <div className={styles.location_worktime_info_container}>
+          <div className={styles.location_info}>
+            <p>Street</p>
+            <input
+              className={styles.info_input}
+              name="time"
+              type="number"
+              min="1"
+              placeholder="Street"
+            />
+          </div>
+
+          <div className={styles.worktime_info}>
+            <p>Mon</p>
+            <input
+              className={styles.info_input}
+              name="time"
+              type="number"
+              min="1"
+              placeholder="start"
+            />
+            <input
+              className={styles.info_input}
+              name="time"
+              type="number"
+              min="1"
+              placeholder="end"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* <div className={styles.info_container}>
         <div className={styles.short_info_container}>
           <p>tst1</p>
 
@@ -47,7 +104,7 @@ export default function InfoEditor() {
             placeholder="Short Description"
           />
         </div>
-      </div>
+      </div> */}
 
       <div className={styles.showcase_container}>
         <h4>Services Showcase</h4>

@@ -1,7 +1,6 @@
 import "./App.css";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { Header } from "./components/header/Header.jsx";
-import { configData } from "./configs/configData.js";
 
 import HomePage from "./pages/home_page/HomePage.jsx";
 import LocationPage from "./pages/location_page/Locationpage.jsx";
@@ -14,7 +13,7 @@ import Footer from "./components/footer/Footer.jsx";
 function Layout() {
   return (
     <div className="app">
-      <Header configData={configData.header} />
+      <Header />
       <Outlet />
       <Footer />
     </div>

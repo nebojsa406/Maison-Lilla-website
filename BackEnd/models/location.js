@@ -6,16 +6,14 @@ const locationSchema = new mongoose.Schema(
     subTitle: { type: String, required: true },
     shortDescription: { type: String, required: true },
     longDescription: { type: String, required: true },
-    location: {
-      street: { type: String, required: true },
-      city: { type: String, required: true },
-      postal: { type: String, required: true },
-    },
 
-    mainImage: {
-      url: { type: String, default: "" },
-      publicId: { type: String, default: "" },
-    },
+    street: { type: String, required: true },
+    city: { type: String, required: true },
+    postal: { type: String, required: true },
+
+    mainImageUrl: { type: String, default: "" },
+    mainImagePublicId: { type: String, default: "" },
+
     images: [
       {
         url: String,
@@ -31,10 +29,10 @@ const locationSchema = new mongoose.Schema(
         subTitle: { type: String, required: true },
         shortDescription: { type: String, required: true },
         longDescription: { type: String, required: true },
-        mainImage: {
-          url: { type: String, default: "" },
-          publicId: { type: String, default: "" },
-        },
+
+        mainImageUrl: { type: String, default: "" },
+        mainImagePublicId: { type: String, default: "" },
+
         images: [
           {
             url: String,

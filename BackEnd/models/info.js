@@ -28,7 +28,6 @@ const infoSchema = new mongoose.Schema(
     location: {
       street: { type: String, required: true },
       city: { type: String, required: true },
-      postal: { type: String, required: true },
     },
     workTime: {
       monday: { type: daySchema, default: () => ({}) },
