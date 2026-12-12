@@ -4,15 +4,93 @@ import AppointmentCard from "./AppointmentCard.jsx";
 
 export default function AppointmentEditor() {
   const [startFromDate, setStartFromDate] = useState(false);
-  const [appointmentsAdmin, setAppointmentsAdmin] = useState([]);
+  const [appointmentsAdmin, setAppointmentsAdmin] = useState([
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c001",
+      name: "Emma Johnson",
+      email: "emma.johnson@example.com",
+      phone: "+382 67 123 456",
+      service: "Haircut",
+      date: "2026-12-14",
+      time: "09:00",
+      notes: "First visit",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c002",
+      name: "Marko Petrović",
+      email: "marko.petrovic@example.com",
+      phone: "+382 68 234 567",
+      service: "Beard trim",
+      date: "2026-12-14",
+      time: "10:30",
+      notes: "",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c003",
+      name: "Ana Vuković",
+      email: "ana.vukovic@example.com",
+      phone: "+382 69 345 678",
+      service: "Hair coloring",
+      date: "2026-12-15",
+      time: "11:00",
+      notes: "Allergic to ammonia-based dyes",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c004",
+      name: "Luka Đurović",
+      email: "luka.djurovic@example.com",
+      phone: "+382 67 456 789",
+      service: "Haircut",
+      date: "2026-12-16",
+      time: "14:00",
+      notes: "",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c005",
+      name: "Sara Mitchell",
+      email: "sara.mitchell@example.com",
+      phone: "+382 68 567 890",
+      service: "Styling",
+      date: "2026-12-17",
+      time: "16:30",
+      notes: "Wedding event, bring reference photos",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c006",
+      name: "Nikola Radović",
+      email: "nikola.radovic@example.com",
+      phone: "+382 69 678 901",
+      service: "Haircut + beard",
+      date: "2026-12-18",
+      time: "09:30",
+      notes: "",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c007",
+      name: "Mia Kovačević",
+      email: "mia.kovacevic@example.com",
+      phone: "+382 67 789 012",
+      service: "Treatment",
+      date: "2026-12-19",
+      time: "13:00",
+      notes: "Prefers a quiet appointment",
+    },
+    {
+      _id: "64f1a2b3c4d5e6f7a8b9c008",
+      name: "David Anderson",
+      email: "david.anderson@example.com",
+      phone: "+382 68 890 123",
+      service: "Haircut",
+      date: "2026-12-20",
+      time: "15:00",
+      notes: "",
+    },
+  ]);
+
   const [apcDate, setApcDate] = useState("");
   const [adminSelectedCard, setAdminSelectedCard] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const mockData = [
-    {}
-  ]
 
   // async function handleAdminSearch() {
   //   if (startFromDate && !apcDate) {
@@ -116,7 +194,7 @@ export default function AppointmentEditor() {
             appointmentsAdmin.map((item) => {
               return (
                 <AppointmentCard
-                  data={item}
+                  appointment={item}
                   adminView
                   isSelected={adminSelectedCard === item._id}
                   onClick={() => setAdminSelectedCard(item._id)}

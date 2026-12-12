@@ -3,9 +3,9 @@
   min-height: 80vh;
   box-sizing: border-box;
   padding: 15px;
-  border: 1px solid rgba(77, 77, 77, 0.144);
+  border: 1px solid var(--border2);
   border-radius: 6px;
-  background: rgba(200, 200, 200, 0.095);
+  background: var(--bg4);
   display: flex;
   align-items: center;
   justify-content: top;
@@ -15,7 +15,7 @@
 
 .admin_panel h2 {
   margin: 0;
-  color: black;
+  color: var(--txt1);
   font-family: "Work Sans", sans-serif;
   font-size: 24px;
   font-weight: 600;
@@ -46,11 +46,11 @@
   appearance: none;
   min-height: 42px;
   padding: 10px 18px;
-  border: 1px solid rgb(50, 50, 50);
+  border: 1px solid var(--border4);
   border-radius: 999px;
   background: transparent;
   box-shadow: var(--shadow1);
-  color: var(--txt5);
+  color: var(--txt1);
   cursor: pointer;
   font-family: var(--font3);
   font-size: 14px;
@@ -65,13 +65,13 @@
 }
 
 .apc_buttons_div .btn:hover:not(:disabled) {
-  background: rgb(202, 202, 202);
-  box-shadow: gray;
+  background: var(--bg3);
+  box-shadow: var(--shadow2);
   transform: translateY(-1px);
 }
 
 .apc_buttons_div .btn:focus-visible {
-  outline: 2px solid rgb(83, 83, 83);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -99,7 +99,7 @@
 }
 
 .apc_buttons_div .date_input:hover:not(:disabled) {
-  border-color: var(--sage3);
+  border-color: var(--border4);
 }
 
 .apc_buttons_div .date_input:focus-visible {
@@ -114,7 +114,7 @@
 }
 
 .apc_appointments {
-  background: #f2f2f2b8;
+  background: var(--bg2);
   border-radius: 6px;
   flex: 1;
   width: 100%;
