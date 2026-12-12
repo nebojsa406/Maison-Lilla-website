@@ -3,9 +3,9 @@
   min-height: 80vh;
   box-sizing: border-box;
   padding: 15px;
-  border: 1px solid var(--border2);
+  border: 1px solid #ddd;
   border-radius: 6px;
-  background: var(--bg4);
+  background: #f5f5f5;
   display: flex;
   align-items: center;
   justify-content: top;
@@ -15,7 +15,7 @@
 
 .admin_panel h2 {
   margin: 0;
-  color: var(--txt1);
+  color: #222;
   font-family: "Work Sans", sans-serif;
   font-size: 24px;
   font-weight: 600;
@@ -46,11 +46,11 @@
   appearance: none;
   min-height: 42px;
   padding: 10px 18px;
-  border: 1px solid var(--border4);
+  border: 1px solid #bbb;
   border-radius: 999px;
   background: transparent;
-  box-shadow: var(--shadow1);
-  color: var(--txt1);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  color: #222;
   cursor: pointer;
   font-family: var(--font3);
   font-size: 14px;
@@ -65,13 +65,13 @@
 }
 
 .apc_buttons_div .btn:hover:not(:disabled) {
-  background: var(--bg3);
-  box-shadow: var(--shadow2);
+  background: #eee;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   transform: translateY(-1px);
 }
 
 .apc_buttons_div .btn:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid #666;
   outline-offset: 3px;
 }
 
@@ -85,11 +85,11 @@
   width: 180px;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid var(--border4);
+  border: 1px solid #ccc;
   border-radius: 10px;
-  background: var(--bg2);
-  box-shadow: var(--shadow1);
-  color: var(--txt1);
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  color: #222;
   color-scheme: light;
   font-family: var(--font3);
   font-size: 14px;
@@ -99,12 +99,12 @@
 }
 
 .apc_buttons_div .date_input:hover:not(:disabled) {
-  border-color: var(--border4);
+  border-color: #999;
 }
 
 .apc_buttons_div .date_input:focus-visible {
-  border-color: var(--gold);
-  outline: 2px solid var(--gold);
+  border-color: #666;
+  outline: 2px solid #666;
   outline-offset: 2px;
 }
 
@@ -114,7 +114,7 @@
 }
 
 .apc_appointments {
-  background: var(--bg2);
+  background: #f2f2f2;
   border-radius: 6px;
   flex: 1;
   width: 100%;
@@ -125,7 +125,7 @@
   align-items: start;
   padding: 15px 15px;
   margin-top: 15px;
-  scrollbar-color: var(--gold) var(--bg2);
+  scrollbar-color: #999 #eee;
   scrollbar-width: thin;
   gap: 7px;
 }
@@ -140,11 +140,11 @@
 }
 
 .apc_appointments::-webkit-scrollbar-track {
-  background: var(--bg2);
+  background: #eee;
 }
 
 .apc_appointments::-webkit-scrollbar-thumb {
-  background: var(--gold);
+  background: #999;
   border-radius: 999px;
 }
 
@@ -156,10 +156,10 @@
 }
 
 .apc_buttons_div .btn[aria-pressed="true"] {
-  border-color: var(--clay);
-  background-color: var(--gold);
-  color: var(--txt1);
-  box-shadow: var(--shadow1);
+  border-color: #666;
+  background-color: #ddd;
+  color: #222;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 @media (max-width: 740px) {
