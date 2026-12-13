@@ -12,6 +12,9 @@ const requiredEnvVars = [
   "REFRESH_TOKEN_SECRET",
   "FRONTEND_ORIGIN",
   "PORT",
+  "CLOUD_NAME",
+  "CLOUD_API_KEY",
+  "CLOUD_API_SECRET",
 ];
 for (const key of requiredEnvVars) {
   if (!process.env[key]) {
@@ -21,14 +24,26 @@ for (const key of requiredEnvVars) {
 }
 console.log("all required env variables are present");
 
-mongoose.connect(process.env.DATABASE_URL);
 const db = mongoose.connection;
 db.on("error", (err) => console.error(err));
 db.once("open", () => console.log("connected to data base"));
 
-app.use(express.json()); //allow middleware
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN, credentials: true })); //to not block front end connection to back end if they are different origin
+const frontendOrigin = process.env.FRONTEND_ORIGIN.replace(/\/+$/, "");
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || origin === frontendOrigin) {
+        return callback(null, true);
+      }
+      const error = new Error("origin not allowed");
+      error.status = 403;
+      callback(error);
+    },
+    credentials: true,
+  }),
+);
 app.set("trust proxy", 1);
 
 //-------routes-------\\
@@ -43,10 +58,32 @@ app.use("/user", userRoutes);
 const servicesRoutes = require("./routes/servicesRoute");
 app.use("/services", servicesRoutes);
 
+const infoRoutes = require("./routes/infoRoute");
+app.use("/info", infoRoutes);
+
+const locationRoutes = require("./routes/locationRoute");
+app.use("/locations", locationRoutes);
+
+app.get("/health", (req, res) => {
+  res.json({
+    status: "ok",
+    database:
+      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
+});
+
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-//port
-app.listen(process.env.PORT, () =>
-  console.log(`server has started on port ${process.env.PORT}`),
-);
+async function startServer() {
+  await mongoose.connect(process.env.DATABASE_URL);
+
+  app.listen(Number(process.env.PORT), () =>
+    console.log(`server has started on port ${process.env.PORT}`),
+  );
+}
+
+startServer().catch((error) => {
+  console.error("failed to start server:", error);
+  process.exit(1);
+});

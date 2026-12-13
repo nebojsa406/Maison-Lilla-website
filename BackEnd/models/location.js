@@ -7,9 +7,20 @@ const locationSchema = new mongoose.Schema(
     shortDescription: { type: String, required: true },
     longDescription: { type: String, required: true },
 
-    street: { type: String, required: true },
-    city: { type: String, required: true },
-    postal: { type: String, required: true },
+    location: {
+      street: { type: String, default: "" },
+      city: { type: String, default: "" },
+      postal: { type: String, default: "" },
+    },
+
+    street: { type: String, default: "" },
+    city: { type: String, default: "" },
+    postal: { type: String, default: "" },
+
+    mainImage: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
+    },
 
     mainImageUrl: { type: String, default: "" },
     mainImagePublicId: { type: String, default: "" },
@@ -30,6 +41,10 @@ const locationSchema = new mongoose.Schema(
         shortDescription: { type: String, required: true },
         longDescription: { type: String, required: true },
 
+        mainImage: {
+          url: { type: String, default: "" },
+          publicId: { type: String, default: "" },
+        },
         mainImageUrl: { type: String, default: "" },
         mainImagePublicId: { type: String, default: "" },
 
@@ -48,4 +63,4 @@ const locationSchema = new mongoose.Schema(
   { versionKey: false },
 );
 
-module.exports = mongoose.model("location", locationSchema, "loc");
+module.exports = mongoose.model("location", locationSchema, "location");

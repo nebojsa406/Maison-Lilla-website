@@ -26,7 +26,7 @@ router.post("/login", loginLimiter, async (req, res, next) => {
       return res.status(400).json({ message: "email and password are required" });
     }
 
-    const user = await User.findOne({ email: req.body.email.toLowerCase() });
+    const user = await User.findOne({ email: req.body.email.trim().toLowerCase() });
     if (!user) return res.status(401).json({ message: "invalid credentials" });
 
     const isMatch = await bcrypt.compare(req.body.password, user.password);
@@ -109,14 +109,23 @@ router.get("/:id", browseLimiter, authenticateAccessToken, requireAdmin, async (
 
 router.post("/", crudLimiter, authenticateAccessToken, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.body.username || !req.body.email || !req.body.password || !req.body.role) {
+    if (
+      typeof req.body.username !== "string" ||
+      typeof req.body.email !== "string" ||
+      typeof req.body.password !== "string" ||
+      typeof req.body.role !== "string"
+    ) {
       return res.status(400).json({ message: "username, email, password and role are required" });
+    }
+
+    if (req.body.password.length < 8) {
+      return res.status(400).json({ message: "password must be at least 8 characters" });
     }
 
     const password = await bcrypt.hash(req.body.password, 12);
     const user = await User.create({
-      username: req.body.username,
-      email: req.body.email.toLowerCase(),
+      username: req.body.username.trim(),
+      email: req.body.email.trim().toLowerCase(),
       password,
       role: req.body.role,
       extra: req.body.extra,
