@@ -7,10 +7,22 @@
   border-radius: 6px;
   background: #f5f5f5;
   display: flex;
-  align-items: center;
-  justify-content: top;
+  align-items: stretch;
+  justify-content: flex-start;
   flex-direction: column;
   margin-top: 80px;
+}
+
+.panel_heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel_heading h2 {
+  text-align: left;
 }
 
 .admin_panel h2 {
@@ -29,8 +41,42 @@
   padding: 10px 15px;
   display: flex;
   flex-direction: column;
-  justify-content: top;
+  justify-content: flex-start;
   align-items: center;
+}
+
+.login_form {
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.login_form label {
+  display: grid;
+  gap: 7px;
+  color: #444;
+  font-size: 14px;
+}
+
+.login_form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.login_form [role="alert"] {
+  margin: 0;
+  color: #a22;
 }
 
 .apc_buttons_div {
@@ -128,6 +174,13 @@
   scrollbar-color: #999 #eee;
   scrollbar-width: thin;
   gap: 7px;
+}
+
+.empty_state {
+  grid-column: 1 / -1;
+  margin: 12px;
+  color: #777;
+  text-align: center;
 }
 
 .apc_appointments.has_scroll {

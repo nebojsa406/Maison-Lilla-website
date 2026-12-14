@@ -32,6 +32,19 @@ export default function AppointmentCard({
   return (
     <div
       onClick={onClick}
+      onKeyDown={
+        adminView && onClick
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      role={adminView ? "button" : undefined}
+      tabIndex={adminView ? 0 : undefined}
+      aria-pressed={adminView ? isSelected : undefined}
       className={[
         styles.appointment_results_card,
         adminView && styles.appointment_admin_card,

@@ -1,209 +1,214 @@
-import styles from "./AppointmentEditor.module.css";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
+import { useDataStore } from "../../../../store/useDataStore.js";
 import AppointmentCard from "./AppointmentCard.jsx";
+import styles from "./AppointmentEditor.module.css";
 
 export default function AppointmentEditor() {
+  const authUser = useDataStore((state) => state.authUser);
+  const authReady = useDataStore((state) => state.authReady);
+  const authLoading = useDataStore((state) => state.authLoading);
+  const authError = useDataStore((state) => state.authError);
+  const loginUser = useDataStore((state) => state.loginUser);
+  const refreshSession = useDataStore((state) => state.refreshSession);
+  const logoutUser = useDataStore((state) => state.logoutUser);
+  const appointments = useDataStore((state) => state.appointments);
+  const appointmentsLoading = useDataStore(
+    (state) => state.appointmentsLoading,
+  );
+  const appointmentsDeleting = useDataStore(
+    (state) => state.appointmentsDeleting,
+  );
+  const fetchAppointments = useDataStore((state) => state.fetchAppointments);
+  const deleteAppointment = useDataStore((state) => state.deleteAppointment);
+
   const [startFromDate, setStartFromDate] = useState(false);
-  const [appointmentsAdmin, setAppointmentsAdmin] = useState([
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c001",
-      name: "Emma Johnson",
-      email: "emma.johnson@example.com",
-      phone: "+382 67 123 456",
-      service: "Haircut",
-      date: "2026-12-14",
-      time: "09:00",
-      notes: "First visit",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c002",
-      name: "Marko Petrović",
-      email: "marko.petrovic@example.com",
-      phone: "+382 68 234 567",
-      service: "Beard trim",
-      date: "2026-12-14",
-      time: "10:30",
-      notes: "",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c003",
-      name: "Ana Vuković",
-      email: "ana.vukovic@example.com",
-      phone: "+382 69 345 678",
-      service: "Hair coloring",
-      date: "2026-12-15",
-      time: "11:00",
-      notes: "Allergic to ammonia-based dyes",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c004",
-      name: "Luka Đurović",
-      email: "luka.djurovic@example.com",
-      phone: "+382 67 456 789",
-      service: "Haircut",
-      date: "2026-12-16",
-      time: "14:00",
-      notes: "",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c005",
-      name: "Sara Mitchell",
-      email: "sara.mitchell@example.com",
-      phone: "+382 68 567 890",
-      service: "Styling",
-      date: "2026-12-17",
-      time: "16:30",
-      notes: "Wedding event, bring reference photos",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c006",
-      name: "Nikola Radović",
-      email: "nikola.radovic@example.com",
-      phone: "+382 69 678 901",
-      service: "Haircut + beard",
-      date: "2026-12-18",
-      time: "09:30",
-      notes: "",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c007",
-      name: "Mia Kovačević",
-      email: "mia.kovacevic@example.com",
-      phone: "+382 67 789 012",
-      service: "Treatment",
-      date: "2026-12-19",
-      time: "13:00",
-      notes: "Prefers a quiet appointment",
-    },
-    {
-      _id: "64f1a2b3c4d5e6f7a8b9c008",
-      name: "David Anderson",
-      email: "david.anderson@example.com",
-      phone: "+382 68 890 123",
-      service: "Haircut",
-      date: "2026-12-20",
-      time: "15:00",
-      notes: "",
-    },
-  ]);
-
   const [apcDate, setApcDate] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState(null);
   const [adminSelectedCard, setAdminSelectedCard] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  // async function handleAdminSearch() {
-  //   if (startFromDate && !apcDate) {
-  //     toast("Choose a date to search appointments from", {
-  //       className: "errorToast",
-  //       progressClassName: "errorProgress",
-  //     });
-  //     return;
-  //   }
+  useEffect(() => {
+    refreshSession().catch((error) => toast.error(error.message));
+  }, [refreshSession]);
 
-  //   setIsSearching(true);
-  //   try {
-  //     const data = apcDate
-  //       ? await getByDate(apcDate, startFromDate)
-  //       : await getAll();
-  //     const appointments = Array.isArray(data) ? data : data?.appointments;
+  useEffect(() => {
+    if (authReady && authUser?.role === "admin") {
+      fetchAppointments().catch((error) => toast.error(error.message));
+    }
+  }, [authReady, authUser, fetchAppointments]);
 
-  //     if (!Array.isArray(appointments)) {
-  //       throw new Error("Unexpected appointment search response");
-  //     }
+  const filteredAppointments = useMemo(() => {
+    if (!appliedSearch) return appointments;
+    return appointments.filter((appointment) => {
+      const appointmentDate = appointment.date?.slice(0, 10);
+      return appliedSearch.fromDate
+        ? appointmentDate >= appliedSearch.date
+        : appointmentDate === appliedSearch.date;
+    });
+  }, [appointments, appliedSearch]);
 
-  //     setAppointmentsAdmin(appointments);
-  //     setAdminSelectedCard("");
-  //   } catch (error) {
-  //     toast(
-  //       error instanceof Error
-  //         ? error.message
-  //         : "Failed to search appointments",
-  //       { className: "errorToast", progressClassName: "errorProgress" },
-  //     );
-  //   } finally {
-  //     setIsSearching(false);
-  //   }
-  // }
+  async function handleLogin(event) {
+    event.preventDefault();
+    try {
+      const user = await loginUser(email, password);
+      if (user.role !== "admin") {
+        await logoutUser();
+        toast.error("Administrator access is required");
+        return;
+      }
+      setPassword("");
+    } catch (error) {
+      toast.error(error.message || "Sign-in failed");
+    }
+  }
 
-  //------------------------------------------------------------------------\\
+  async function handleSearch() {
+    if (startFromDate && !apcDate) {
+      toast.error("Choose a start date before searching.");
+      return;
+    }
 
-  // async function handleDelete() {
-  //   if (!adminSelectedCard)
-  //     return toast("no appointment card selected!", {
-  //       className: "errorToast",
-  //       progressClassName: "errorProgress",
-  //     });
+    try {
+      await fetchAppointments();
+      setAppliedSearch(
+        apcDate ? { date: apcDate, fromDate: startFromDate } : null,
+      );
+      setAdminSelectedCard("");
+    } catch (error) {
+      toast.error(error.message || "Failed to search appointments");
+    }
+  }
 
-  //   setIsDeleting(true);
-  //   try {
-  //     await deleteOne(adminSelectedCard);
-  //     setAppointmentsAdmin((appointments) =>
-  //       appointments.filter((item) => item._id !== adminSelectedCard),
-  //     );
-  //     setAdminSelectedCard("");
-  //   } catch (error) {
-  //     toast(
-  //       error instanceof Error ? error.message : "Failed to delete appointment",
-  //       { className: "errorToast", progressClassName: "errorProgress" },
-  //     );
-  //   } finally {
-  //     setIsDeleting(false);
-  //   }
-  // }
+  async function handleDelete() {
+    if (!adminSelectedCard) {
+      toast.error("Select an appointment to delete.");
+      return;
+    }
+
+    try {
+      await deleteAppointment(adminSelectedCard);
+      setAdminSelectedCard("");
+      toast.success("Appointment deleted");
+    } catch (error) {
+      toast.error(error.message || "Failed to delete appointment");
+    }
+  }
+
+  if (!authReady) {
+    return (
+      <div className={styles.admin_panel}>
+        <p>Checking administrator session...</p>
+      </div>
+    );
+  }
+
+  if (!authUser || authUser.role !== "admin") {
+    return (
+      <div className={styles.admin_panel}>
+        <h2>Admin sign in</h2>
+        <form className={styles.login_form} onSubmit={handleLogin}>
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+          {authError && <p role="alert">{authError}</p>}
+          <button
+            type="submit"
+            className={styles.btn}
+            disabled={authLoading}
+          >
+            {authLoading ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  const controlsDisabled = appointmentsLoading || appointmentsDeleting;
 
   return (
     <div className={styles.admin_panel} aria-label="Admin panel">
-      <h2>manage appointments</h2>
+      <div className={styles.panel_heading}>
+        <h2>manage appointments</h2>
+        <button
+          type="button"
+          className={styles.btn}
+          onClick={() => logoutUser().catch((error) => toast.error(error.message))}
+        >
+          Sign out
+        </button>
+      </div>
       <div className={styles.admin_panel_content}>
         <div className={styles.apc_buttons_div}>
           <button
-            //onClick={handleAdminSearch}
+            type="button"
+            onClick={handleSearch}
             className={styles.btn}
-            disabled={isSearching || isDeleting}
+            disabled={controlsDisabled}
           >
-            {isSearching ? "Searching..." : "Search"}
+            {appointmentsLoading ? "Searching..." : "Search"}
           </button>
           <button
-            onClick={() => setStartFromDate(!startFromDate)}
+            type="button"
+            onClick={() => setStartFromDate((value) => !value)}
             className={styles.btn}
             aria-pressed={startFromDate}
-            disabled={isSearching || isDeleting}
+            disabled={controlsDisabled}
           >
-            from date
+            {startFromDate ? "From this date" : "Exact date"}
           </button>
           <input
             type="date"
+            aria-label="Filter appointments by date"
             className={styles.date_input}
             value={apcDate}
             onChange={(event) => setApcDate(event.target.value)}
-            disabled={isSearching || isDeleting}
+            disabled={controlsDisabled}
           />
           <button
-            //onClick={handleDelete}
+            type="button"
+            onClick={handleDelete}
             className={styles.btn}
-            disabled={isSearching || isDeleting}
+            disabled={controlsDisabled || !adminSelectedCard}
           >
-            {isDeleting ? "Deleting..." : "Delete"}
+            {appointmentsDeleting ? "Deleting..." : "Delete selected"}
           </button>
         </div>
         <div
-          className={`${styles.apc_appointments} ${appointmentsAdmin.length > 6 ? styles.has_scroll : ""} ${appointmentsAdmin.length > 2 ? styles.has_mobile_scroll : ""}`}
+          className={`${styles.apc_appointments} ${filteredAppointments.length > 6 ? styles.has_scroll : ""} ${filteredAppointments.length > 2 ? styles.has_mobile_scroll : ""}`}
         >
-          {appointmentsAdmin.length !== 0 ? (
-            appointmentsAdmin.map((item) => {
-              return (
-                <AppointmentCard
-                  appointment={item}
-                  adminView
-                  isSelected={adminSelectedCard === item._id}
-                  onClick={() => setAdminSelectedCard(item._id)}
-                  key={item._id}
-                />
-              );
-            })
+          {appointmentsLoading && appointments.length === 0 ? (
+            <p className={styles.empty_state}>Loading appointments...</p>
+          ) : filteredAppointments.length > 0 ? (
+            filteredAppointments.map((item) => (
+              <AppointmentCard
+                appointment={item}
+                adminView
+                isSelected={adminSelectedCard === item._id}
+                onClick={() => setAdminSelectedCard(item._id)}
+                key={item._id}
+              />
+            ))
           ) : (
-            <>no appointments found</>
+            <p className={styles.empty_state}>No appointments found.</p>
           )}
         </div>
       </div>

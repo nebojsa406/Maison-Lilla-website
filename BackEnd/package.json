@@ -6,6 +6,8 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "seed": "node models/seed.js",
+    "seed:info": "node scripts/seedInfo.js",
+    "seed:services": "node scripts/seedServices.js",
     "rename-location-collection": "node scripts/renameLocationCollection.js"
   },
   "author": "",

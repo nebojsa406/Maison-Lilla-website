@@ -1,51 +1,46 @@
-import styles from "./DeleteService.module.css";
+import styles from "./ServiceForm.module.css";
+import editorStyles from "./ServicesEditor.module.css";
 
-export default function DeleteService() {
+export default function DeleteService({
+  service,
+  onDelete,
+  onCancel,
+  deleting,
+}) {
   return (
-    <div className={styles.editor}>
-      <h1>DELETE SERVICE</h1>
-      <div className={styles.info_container}>
-        <div className={styles.short_info_container}>
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
+    <div className={styles.delete_panel}>
+      <div>
+        <h2>Delete service</h2>
+        <p>This action permanently removes the service and its uploaded images.</p>
+      </div>
+      <div className={styles.delete_summary}>
+        {service.mainImage?.url && (
+          <img src={service.mainImage.url} alt="" />
+        )}
+        <div>
+          <strong>{service.headline}</strong>
+          <span>
+            €{service.price} · {service.time} minutes
+          </span>
         </div>
-
-        <div className={styles.long_info_container}>
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-        </div>
+      </div>
+      <div className={styles.form_actions}>
+        <button
+          type="button"
+          className={editorStyles.action_button}
+          onClick={onCancel}
+          disabled={deleting}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className={`${editorStyles.action_button} ${editorStyles.action_button_danger}`}
+          onClick={onDelete}
+          disabled={deleting}
+        >
+          {deleting ? "Deleting..." : "Delete service"}
+        </button>
       </div>
     </div>
   );

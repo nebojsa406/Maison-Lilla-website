@@ -1,52 +1,12 @@
-import styles from "./EditService.module.css";
+import ServiceForm from "./ServiceForm.jsx";
 
-export default function EditService() {
+export default function EditService({ service, onUpdate, saving }) {
   return (
-    <div className={styles.editor}>
-      <h1>EDIT SERVICE</h1>
-      <div className={styles.info_container}>
-        <div className={styles.short_info_container}>
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-          <p>tst1</p>
-
-          <input
-            className={styles.short_info}
-            name="time"
-            value={2}
-            type="number"
-            min="1"
-            placeholder="Service Time"
-          />
-        </div>
-
-        <div className={styles.long_info_container}>
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-          <p>tst2</p>
-
-          <textarea
-            className={styles.long_info}
-            name="shortDescription"
-            rows={3}
-            placeholder="Short Description"
-          />
-        </div>
-      </div>
-    </div>
+    <ServiceForm
+      initialService={service}
+      submitLabel="Save changes"
+      saving={saving}
+      onSubmit={onUpdate}
+    />
   );
 }

@@ -1,0 +1,31 @@
+module.exports = {
+  contact: {
+    name: "Maison Lilla",
+    phone: "068 442 443",
+    email: "info-MaisonLilla01@gmail.com",
+    tiktok: "",
+    youtube: "",
+    instagram: "",
+    facebook: "",
+    x: "",
+    linkedin: "",
+    reddit: "",
+    snapchat: "",
+    pintrest: "",
+  },
+  location: {
+    street: "Josipa Broza 14",
+    city: "Podgorica",
+    postal: "81000",
+  },
+  workTime: {
+    monday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
+    tuesday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
+    wednesday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
+    thursday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
+    friday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
+    saturday: { openTime: "10:00", closeTime: "16:00", isOpen: true },
+    sunday: { openTime: "", closeTime: "", isOpen: false },
+  },
+  extra: "Mock business information. Update these details in the admin info editor.",
+};

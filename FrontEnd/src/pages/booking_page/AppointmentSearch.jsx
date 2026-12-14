@@ -1,6 +1,6 @@
 import styles from "./AppointmentSearch.module.css";
 
-export function AppointmentSearch({ searchPhone, setSearchPhone, onClose, onSearch }) {
+export function AppointmentSearch({ searchPhone, setSearchPhone, onClose, onSearch, isSearching = false }) {
     return (
         <div className={styles.appointment_search}>
             <button
@@ -28,8 +28,9 @@ export function AppointmentSearch({ searchPhone, setSearchPhone, onClose, onSear
                 type="button"
                 onClick={onSearch}
                 className={styles.search_appointment_btn}
+                disabled={isSearching}
             >
-                Search
+                {isSearching ? "Searching..." : "Search"}
             </button>
         </div>
     );

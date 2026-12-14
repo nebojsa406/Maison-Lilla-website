@@ -25,3 +25,23 @@ export async function readResponse(response) {
 
   return data;
 }
+
+export function createAuthenticatedRequest(url, options, accessToken, get) {
+  const request = (token) =>
+    fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+
+  return request(accessToken || get().accessToken).then(async (response) => {
+    if (response.status !== 401 || !get().authUser) {
+      return readResponse(response);
+    }
+
+    await get().refreshSession();
+    return readResponse(await request(get().accessToken));
+  });
+}

@@ -106,12 +106,11 @@ async function saveWithImages(req, existingDocument, save, allowedFields) {
         payload.mainImage = image;
       } else if (fieldName === "galleryImages") {
         payload.galleryImages = [
-          ...(existingDocument?.galleryImages || []).map((item) =>
-            item.toObject ? item.toObject() : item,
-          ),
           ...(Array.isArray(payload.galleryImages)
             ? payload.galleryImages
-            : []),
+            : (existingDocument?.galleryImages || []).map((item) =>
+                item.toObject ? item.toObject() : item,
+              )),
           image,
         ];
       }

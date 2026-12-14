@@ -3,13 +3,12 @@ import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { AppointmentSearch } from "./AppointmentSearch.jsx";
 import { ResultsTemplate } from "./ResultsTemplate.jsx";
-
-// import {
-//   getTakenTimes,
-//   postAppointment,
-//   getByPhone,
-// } from "../../../api/appointments";
-//import { getServices } from "../../../api/services.js"
+import {
+  getTakenTimes,
+  postAppointment,
+  getByPhone,
+} from "../../api/appointments.js";
+import { getServices } from "../../api/services.js";
 
 const TIME_SLOTS = [
   "10:00",
@@ -54,16 +53,10 @@ export default function BookingPage() {
 
   //taken times data
   const [takenTimes, setTakenTimes] = useState([]);
-  const [services, setServices] = useState([
-    { serviceName: "Classic Haircut", price: "€15" },
-    { serviceName: "Skin Fade", price: "€18" },
-    { serviceName: "Kids Haircut", price: "€10" },
-    { serviceName: "Beard Trim", price: "€8" },
-    { serviceName: "Beard Shape & Line-up", price: "€12" },
-    { serviceName: "Hot Towel Shave", price: "€15" },
-    { serviceName: "Haircut + Beard", price: "€22" },
-    { serviceName: "Full Service (Cut, Beard, Shave)", price: "€30" },
-  ]);
+  const [services, setServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
   //search by phone apointment data
   const [searchPhone, setSearchPhone] = useState("");
@@ -80,21 +73,68 @@ export default function BookingPage() {
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
 
-  //---------------------------------------------------------\\
-  // useEffect(() => {
-  //     (async () => {
-  //         try {
-  //             const data = await getTakenTimes();
-  //             setTakenTimes(data.times ?? []);
-  //             const serviceData = await getServices();
-  //             setServices(serviceData.services);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const serviceData = await getServices();
+        if (!active) return;
+        const loadedServices = Array.isArray(serviceData)
+          ? serviceData
+          : serviceData.services || [];
+        setServices(
+          loadedServices
+            .map((service) => ({
+              serviceName: service.headline || service.serviceName,
+              price:
+                typeof service.price === "number"
+                  ? `€${service.price}`
+                  : service.price,
+            }))
+            .filter((service) => service.serviceName),
+        );
+      } catch (error) {
+        if (active) {
+          toast(error.message || "Failed to load services", {
+            className: "errorToast",
+            progressClassName: "errorProgress",
+          });
+        }
+      } finally {
+        if (active) setServicesLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  //         } catch (err) {
-  //             console.log(err);
-  //             toast("Failed to load booking information, try again later", { className: "errorToast", progressClassName: "errorProgress" });
-  //         }
-  //     })();
-  // }, []);
+  useEffect(() => {
+    let active = true;
+    if (!selectedDate) {
+      setTakenTimes([]);
+      return () => {
+        active = false;
+      };
+    }
+    (async () => {
+      try {
+        const data = await getTakenTimes(selectedDate);
+        if (active) setTakenTimes(data.times ?? []);
+      } catch (error) {
+        if (active) {
+          setTakenTimes([]);
+          toast(error.message || "Failed to load available times", {
+            className: "errorToast",
+            progressClassName: "errorProgress",
+          });
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [selectedDate]);
 
   const timeSlots = TIME_SLOTS.map((time) => {
     const timeSlot = getTimeInMinutes(time);
@@ -115,47 +155,78 @@ export default function BookingPage() {
     return { time: time, available: true };
   });
 
-  // async function handleConfirmAppointment(event) {
-  //     event.preventDefault();
+  async function handleConfirmAppointment(event) {
+    event.preventDefault();
 
-  //     const appointmentFields = [
-  //         selectedService,
-  //         selectedDate,
-  //         selectedTime,
-  //         fullname,
-  //         phone,
-  //     ];
+    if (
+      !selectedService ||
+      !selectedDate ||
+      !selectedTime ||
+      !fullname.trim() ||
+      !phone.trim()
+    ) {
+      toast("Choose a service, date, time, name, and phone number", {
+        className: "errorToast",
+        progressClassName: "errorProgress",
+      });
+      return;
+    }
 
-  //     if (appointmentFields.some((field) => !field || field.trim() === "")) {
-  //         toast("ERROR: one or more required fields is empty", { className: "errorToast", progressClassName: "errorProgress" });
-  //         return;
-  //     }
+    setIsSubmitting(true);
+    try {
+      await postAppointment({
+        fullname: fullname.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        service: selectedService,
+        time: selectedTime,
+        date: selectedDate,
+        details: details.trim(),
+      });
+      toast("Appointment confirmed", {
+        className: "successToast",
+        progressClassName: "successProgress",
+      });
+      setSelectedTime("");
+      setFullname("");
+      setPhone("");
+      setEmail("");
+      setDetails("");
+      const data = await getTakenTimes(selectedDate);
+      setTakenTimes(data.times ?? []);
+    } catch (error) {
+      toast(error.message || "Failed to confirm appointment", {
+        className: "errorToast",
+        progressClassName: "errorProgress",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
-  //     const appointmentBody = {
-  //         fullname: fullname,
-  //         phone: phone,
-  //         email: email,
-  //         service: selectedService,
-  //         time: selectedTime,
-  //         date: selectedDate,
-  //         details: details
-  //     }
+  async function handleSearchByPhone() {
+    if (!searchPhone.trim()) {
+      toast("Enter your phone number", {
+        className: "errorToast",
+        progressClassName: "errorProgress",
+      });
+      return;
+    }
 
-  //     postAppointment(appointmentBody);
-  // }
-
-  //phone search functions
-  // async function handleSearchByPhone() {
-  //     setShowAppointments(true)
-  //     try {
-  //         const foundAppointments = await getByPhone(searchPhone);
-  //         console.log("found appointments search: ", foundAppointments.appointments);
-  //         setAppointmentsByPhone([...foundAppointments.appointments]);
-
-  //     } catch (err) {
-  //         throw new Error("failed to load appointments array", { cause: err });
-  //     }
-  // }
+    setIsSearching(true);
+    try {
+      const foundAppointments = await getByPhone(searchPhone.trim());
+      setAppointmentsByPhone(foundAppointments.appointments ?? []);
+      setShowAppointments(true);
+    } catch (error) {
+      toast(error.message || "Failed to load appointments", {
+        className: "errorToast",
+        progressClassName: "errorProgress",
+      });
+    } finally {
+      setIsSearching(false);
+    }
+  }
 
   function handleCloseAppointments() {
     setShowAppointments(false);
@@ -190,7 +261,8 @@ export default function BookingPage() {
           searchPhone={searchPhone}
           setSearchPhone={setSearchPhone}
           onClose={() => setShowAppointmentSearch(false)}
-          //onSearch={handleSearchByPhone}
+          onSearch={handleSearchByPhone}
+          isSearching={isSearching}
         />
       )}
       {!showAppointmentSearch && ( //expand search appointment
@@ -230,13 +302,13 @@ export default function BookingPage() {
           <h2>Claim your chair.</h2>
         </div>
 
-        <form>
-          {" "}
-          {/**onSubmit={handleConfirmAppointment} */}
+        <form onSubmit={handleConfirmAppointment}>
           <div className={styles.booking_page_service_section}>
             <p className={styles.booking_page_eyebrow}>CHOOSE A SERVICE</p>
             <div className={styles.booking_page_service_grid}>
-              {services.length > 0 ? (
+              {servicesLoading ? (
+                <>Loading services...</>
+              ) : services.length > 0 ? (
                 services.map((service, index) => (
                   <button
                     key={index}
@@ -322,6 +394,7 @@ export default function BookingPage() {
               <div className={styles.booking_page_name_phone_fields}>
                 <input
                   type="text"
+                  value={fullname}
                   onChange={(e) => {
                     setFullname(e.target.value);
                   }}
@@ -330,6 +403,7 @@ export default function BookingPage() {
                 />
                 <input
                   type="tel"
+                  value={phone}
                   onChange={(e) => {
                     setPhone(e.target.value);
                   }}
@@ -339,6 +413,7 @@ export default function BookingPage() {
               </div>
               <input
                 className={styles.booking_page_email_input}
+                value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                 }}
@@ -348,6 +423,7 @@ export default function BookingPage() {
               <textarea
                 className={styles.booking_page_message_input}
                 maxLength="400"
+                value={details}
                 onChange={(e) => {
                   setDetails(e.target.value);
                 }}
@@ -358,8 +434,9 @@ export default function BookingPage() {
           <button
             type="submit"
             className={styles.booking_page_submit_btn}
+            disabled={isSubmitting}
           >
-            CONFIRM APPOINTMENT
+            {isSubmitting ? "CONFIRMING..." : "CONFIRM APPOINTMENT"}
           </button>
         </form>
       </section>

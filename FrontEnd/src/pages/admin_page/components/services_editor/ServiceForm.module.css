@@ -1,0 +1,284 @@
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.delete_panel {
+  display: grid;
+  gap: 20px;
+}
+
+.delete_panel h2 {
+  margin: 0;
+  color: #292929;
+  font-size: 19px;
+}
+
+.delete_panel > div:first-child p {
+  margin: 8px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.delete_summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #e4e1dc;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.delete_summary img {
+  width: 76px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.delete_summary > div {
+  display: grid;
+  gap: 6px;
+}
+
+.delete_summary span {
+  color: #777;
+  font-size: 13px;
+}
+
+.form_header h2,
+.gallery_section h3 {
+  margin: 0;
+  color: #292929;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.form_header p,
+.gallery_section p {
+  margin: 7px 0 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.image_section {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.main_image {
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid #e4e1dc;
+  border-radius: 9px;
+  background: #eeece8;
+}
+
+.main_image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%);
+}
+
+.image_placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #77736c;
+  font-size: 13px;
+}
+
+.image_controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  align-items: center;
+  gap: 10px;
+}
+
+.file_name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #777;
+  font-size: 13px;
+}
+
+.text_button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #8d3933;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.field_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field_grid label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: #55524c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field_grid input,
+.field_grid textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dedbd5;
+  border-radius: 7px;
+  background: #fff;
+  color: #292929;
+  font: inherit;
+  font-size: 14px;
+}
+
+.field_grid input {
+  height: 42px;
+}
+
+.field_grid textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field_grid input:focus,
+.field_grid textarea:focus {
+  border-color: #77736c;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(100, 96, 88, 0.12);
+}
+
+.full_width {
+  grid-column: 1 / -1;
+}
+
+.gallery_section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid #e4e1dc;
+}
+
+.gallery_grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+
+.gallery_item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #dedbd5;
+  border-radius: 7px;
+  background: #eeece8;
+}
+
+.gallery_item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery_item button,
+.new_file button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(41, 41, 41, 0.85);
+  color: #fff;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.gallery_item button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.new_file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #dedbd5;
+  border-radius: 7px;
+  background: #fff;
+  color: #55524c;
+  font-size: 12px;
+}
+
+.new_file span {
+  overflow-wrap: anywhere;
+}
+
+.no_images {
+  grid-column: 1 / -1;
+}
+
+.form_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e1dc;
+}
+
+@media (max-width: 600px) {
+  .image_section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main_image {
+    height: min(60vw, 260px);
+  }
+
+  .field_grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .full_width {
+    grid-column: auto;
+  }
+
+  .gallery_section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery_section > label {
+    justify-self: start;
+  }
+
+  .form_actions {
+    flex-direction: column-reverse;
+  }
+
+  .form_actions button {
+    width: 100%;
+  }
+}
