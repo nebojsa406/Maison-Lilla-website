@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, required: true, enum: ["admin", "user"], default: "user" },
     sessions: [
       {
-        refreshToken: { type: String, required: true, unique: true },
+        refreshToken: { type: String, required: true },
         createdAt: { type: Date, default: Date.now },
         expiresAt: { type: Date },
         userAgent: { type: String },

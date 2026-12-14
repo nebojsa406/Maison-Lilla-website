@@ -52,6 +52,9 @@ app.set("trust proxy", 1);
 const userRoutes = require("./routes/userRoute");
 app.use("/user", userRoutes);
 
+const appointmentsRoutes = require("./routes/appointmentsRoute");
+app.use("/appointments", appointmentsRoutes);
+
 //service routes
 
 //services routes
