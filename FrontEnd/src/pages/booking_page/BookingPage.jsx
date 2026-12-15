@@ -403,9 +403,10 @@ export default function BookingPage() {
                 />
                 <input
                   type="tel"
+                  inputMode="numeric"
                   value={phone}
                   onChange={(e) => {
-                    setPhone(e.target.value);
+                    setPhone(e.target.value.replace(/\D/g, ""));
                   }}
                   placeholder="Phone Number"
                   required

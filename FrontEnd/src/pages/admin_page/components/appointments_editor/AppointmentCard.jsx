@@ -5,9 +5,10 @@ export default function AppointmentCard({
   adminView = false,
   popOutView = false,
   isSelected = false,
+  isDeleting = false,
   onClick,
+  onDelete,
 }) {
-
   function getLocalDateString(date = new Date()) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -72,6 +73,21 @@ export default function AppointmentCard({
           {appointment.details || (popOutView ? "No additional details" : "")}
         </p>
       </div>
+      {adminView ? (
+        <button
+          type="button"
+          className={styles.btn}
+          aria-label={`Delete appointment for ${appointment.fullname}`}
+          disabled={isDeleting}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDelete?.();
+          }}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          delete
+        </button>
+      ) : null}
     </div>
   );
 }

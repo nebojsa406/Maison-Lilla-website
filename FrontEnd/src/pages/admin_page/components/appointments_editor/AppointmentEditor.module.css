@@ -14,10 +14,13 @@
 }
 
 .panel_heading {
+  grid-column: 1;
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
+  padding-left: 15px;
   gap: 16px;
 }
 
@@ -79,7 +82,16 @@
   color: #a22;
 }
 
+.apc_controls_row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+
 .apc_buttons_div {
+  grid-column: 2;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -87,7 +99,8 @@
   gap: 30px;
 }
 
-.apc_buttons_div .btn {
+.apc_buttons_div .btn,
+.reset_btn {
   align-self: center;
   appearance: none;
   min-height: 42px;
@@ -110,18 +123,27 @@
     transform 0.2s ease;
 }
 
-.apc_buttons_div .btn:hover:not(:disabled) {
+.reset_btn {
+  justify-self: end;
+  width: fit-content;
+  margin-right: 15px;
+}
+
+.apc_buttons_div .btn:hover:not(:disabled),
+.reset_btn:hover:not(:disabled) {
   background: #eee;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   transform: translateY(-1px);
 }
 
-.apc_buttons_div .btn:focus-visible {
+.apc_buttons_div .btn:focus-visible,
+.reset_btn:focus-visible {
   outline: 2px solid #666;
   outline-offset: 3px;
 }
 
-.apc_buttons_div .btn:disabled {
+.apc_buttons_div .btn:disabled,
+.reset_btn:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -201,11 +223,22 @@
   border-radius: 999px;
 }
 
-.apc_buttons_div button.btn:nth-of-type(2) {
+.apc_buttons_div .date_mode_btn {
   width: 160px;
   min-height: 42px;
   overflow-wrap: break-word;
   padding: 8px 12px;
+}
+
+.apc_buttons_div .btn.date_shift {
+  width: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0;
+  font-family: "Space Mono", monospace;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .apc_buttons_div .btn[aria-pressed="true"] {
@@ -224,6 +257,29 @@
     min-height: 320px;
     max-height: calc(100vh - var(--site-header-height) - 85px);
     transform: none;
+  }
+
+  .apc_controls_row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .panel_heading {
+    grid-column: 1;
+    justify-self: stretch;
+    padding-left: 10px;
+  }
+
+  .apc_buttons_div {
+    grid-column: 1;
+  }
+
+  .reset_btn {
+    grid-column: 1;
+    justify-self: end;
+    width: min(100%, 240px);
+    margin-right: 10px;
   }
 
   .admin_panel_content {
@@ -256,7 +312,7 @@
     padding: 8px 14px;
   }
 
-  .apc_buttons_div button.btn:nth-of-type(2) {
+  .apc_buttons_div .date_mode_btn {
     width: min(100%, 240px);
     padding: 8px 12px;
     font-size: 12px;

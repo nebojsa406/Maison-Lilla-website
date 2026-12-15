@@ -4,7 +4,15 @@ import { useDataStore } from "../../../../store/useDataStore.js";
 import AppointmentCard from "./AppointmentCard.jsx";
 import styles from "./AppointmentEditor.module.css";
 
+function getLocalDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function AppointmentEditor() {
+  const dateToday = getLocalDateString();
   const authUser = useDataStore((state) => state.authUser);
   const authReady = useDataStore((state) => state.authReady);
   const authLoading = useDataStore((state) => state.authLoading);
@@ -81,15 +89,32 @@ export default function AppointmentEditor() {
     }
   }
 
-  async function handleDelete() {
-    if (!adminSelectedCard) {
+  function handleResetFilters() {
+    setStartFromDate(false);
+    setApcDate("");
+    setAppliedSearch(null);
+    setAdminSelectedCard("");
+  }
+
+  function handleDateShift(days) {
+    const [year, month, day] = (apcDate || dateToday).split("-").map(Number);
+    const shiftedDate = new Date(year, month - 1, day + days);
+    const shiftedDateString = getLocalDateString(shiftedDate);
+
+    setApcDate(shiftedDateString);
+  }
+
+  async function handleDelete(appointmentId = adminSelectedCard) {
+    if (!appointmentId) {
       toast.error("Select an appointment to delete.");
       return;
     }
 
     try {
-      await deleteAppointment(adminSelectedCard);
-      setAdminSelectedCard("");
+      await deleteAppointment(appointmentId);
+      setAdminSelectedCard((selectedId) =>
+        selectedId === appointmentId ? "" : selectedId,
+      );
       toast.success("Appointment deleted");
     } catch (error) {
       toast.error(error.message || "Failed to delete appointment");
@@ -146,50 +171,63 @@ export default function AppointmentEditor() {
 
   return (
     <div className={styles.admin_panel} aria-label="Admin panel">
-      <div className={styles.panel_heading}>
-        <h2>manage appointments</h2>
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={() => logoutUser().catch((error) => toast.error(error.message))}
-        >
-          Sign out
-        </button>
-      </div>
       <div className={styles.admin_panel_content}>
-        <div className={styles.apc_buttons_div}>
+        <div className={styles.apc_controls_row}>
+          <div className={styles.panel_heading}>
+            <h2>manage appointments</h2>
+          </div>
+          <div className={styles.apc_buttons_div}>
+            <button
+              type="button"
+              onClick={() => setStartFromDate((value) => !value)}
+              className={`${styles.btn} ${styles.date_mode_btn}`}
+              aria-pressed={startFromDate}
+              disabled={controlsDisabled}
+            >
+              {startFromDate ? "From this date" : "Exact date"}
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.date_shift}`}
+              onClick={() => handleDateShift(-1)}
+              aria-label="Previous date"
+              disabled={controlsDisabled}
+            >
+              {"<"}
+            </button>
+            <input
+              type="date"
+              aria-label="Filter appointments by date"
+              className={styles.date_input}
+              value={apcDate}
+              onChange={(event) => setApcDate(event.target.value)}
+              disabled={controlsDisabled}
+            />
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.date_shift}`}
+              onClick={() => handleDateShift(1)}
+              aria-label="Next date"
+              disabled={controlsDisabled}
+            >
+              {">"}
+            </button>
+            <button
+              type="button"
+              onClick={handleSearch}
+              className={styles.btn}
+              disabled={controlsDisabled}
+            >
+              {appointmentsLoading ? "Searching..." : "Search"}
+            </button>
+          </div>
           <button
             type="button"
-            onClick={handleSearch}
-            className={styles.btn}
+            className={`${styles.btn} ${styles.reset_btn}`}
+            onClick={handleResetFilters}
             disabled={controlsDisabled}
           >
-            {appointmentsLoading ? "Searching..." : "Search"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStartFromDate((value) => !value)}
-            className={styles.btn}
-            aria-pressed={startFromDate}
-            disabled={controlsDisabled}
-          >
-            {startFromDate ? "From this date" : "Exact date"}
-          </button>
-          <input
-            type="date"
-            aria-label="Filter appointments by date"
-            className={styles.date_input}
-            value={apcDate}
-            onChange={(event) => setApcDate(event.target.value)}
-            disabled={controlsDisabled}
-          />
-          <button
-            type="button"
-            onClick={handleDelete}
-            className={styles.btn}
-            disabled={controlsDisabled || !adminSelectedCard}
-          >
-            {appointmentsDeleting ? "Deleting..." : "Delete selected"}
+            Reset
           </button>
         </div>
         <div
@@ -203,7 +241,9 @@ export default function AppointmentEditor() {
                 appointment={item}
                 adminView
                 isSelected={adminSelectedCard === item._id}
+                isDeleting={appointmentsDeleting}
                 onClick={() => setAdminSelectedCard(item._id)}
+                onDelete={() => handleDelete(item._id)}
                 key={item._id}
               />
             ))
