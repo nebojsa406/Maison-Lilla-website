@@ -81,7 +81,7 @@ export default function ServiceForm({
           {mainImageFile && (
             <span className={styles.file_name}>{mainImageFile.name}</span>
           )}
-          {draft.mainImage?.url && (
+          {(draft.mainImage?.url || mainImageFile) && (
             <button
               type="button"
               className={styles.text_button}

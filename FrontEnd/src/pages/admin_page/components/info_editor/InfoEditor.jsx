@@ -41,6 +41,7 @@ export default function InfoEditor() {
   const setInfoField = useDataStore((state) => state.setInfoField);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mainImageFile, setMainImageFile] = useState(null);
 
   useEffect(() => {
     refreshSession().catch((error) => {
@@ -68,7 +69,8 @@ export default function InfoEditor() {
   async function handleSubmit(event) {
     event.preventDefault();
     try {
-      await saveInfo();
+      await saveInfo(info, { mainImage: mainImageFile });
+      setMainImageFile(null);
       toast("Business information saved", {
         className: "successToast",
         progressClassName: "successProgress",
@@ -167,6 +169,45 @@ export default function InfoEditor() {
       </header>
 
       <div className={styles.info_container}>
+        <section className={styles.image_editor}>
+          <h2>Main business image</h2>
+          <div className={styles.image_preview}>
+            {mainImageFile ? (
+              <p>{mainImageFile.name} selected</p>
+            ) : info.mainImage?.url ? (
+              <img src={info.mainImage.url} alt="Business main image" />
+            ) : (
+              <p>No main image</p>
+            )}
+          </div>
+          <div className={styles.image_controls}>
+            <label className={styles.save_button}>
+              Choose main image
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) =>
+                  setMainImageFile(event.target.files?.[0] || null)
+                }
+              />
+            </label>
+            {(info.mainImage?.url || mainImageFile) && (
+              <button
+                type="button"
+                className={styles.image_remove_button}
+                onClick={() => {
+                  setMainImageFile(null);
+                  setInfoField("root", "mainImage", { url: "", publicId: "" });
+                }}
+              >
+                Remove main image
+              </button>
+            )}
+            {mainImageFile && <span>{mainImageFile.name}</span>}
+          </div>
+        </section>
+
         <div className={styles.contact_info_container}>
           <section className={styles.personal_info}>
             <h2>Contact &amp; location</h2>

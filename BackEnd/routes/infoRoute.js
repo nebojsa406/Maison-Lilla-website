@@ -2,6 +2,10 @@ const express = require("express");
 const router = express.Router();
 const Info = require("../models/info");
 const {
+  imageUpload,
+  saveWithImages,
+} = require("../middleware/cloudinaryImages");
+const {
   browseLimiter,
   crudLimiter,
   authenticateAccessToken,
@@ -72,11 +76,32 @@ function validateInfo(body) {
 
 function cleanUpdates(body) {
   const updates = {};
+  if (body.mainImage !== undefined) updates.mainImage = body.mainImage;
   if (body.contact !== undefined) updates.contact = body.contact;
   if (body.location !== undefined) updates.location = body.location;
   if (body.workTime !== undefined) updates.workTime = body.workTime;
   if (body.extra !== undefined) updates.extra = body.extra;
   return updates;
+}
+
+function readInfoRequest(req) {
+  if (typeof req.body?.data !== "string") return req.body;
+
+  let data;
+  try {
+    data = JSON.parse(req.body.data);
+  } catch {
+    const error = new Error("data must be valid JSON");
+    error.status = 400;
+    throw error;
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    const error = new Error("data must be a JSON object");
+    error.status = 400;
+    throw error;
+  }
+  req.body = data;
+  return data;
 }
 
 router.get("/", browseLimiter, async (req, res, next) => {
@@ -97,15 +122,23 @@ router.get("/current", browseLimiter, async (req, res, next) => {
   }
 });
 
-router.put("/current", crudLimiter, authenticateAccessToken, requireAdmin, async (req, res, next) => {
+router.put("/current", crudLimiter, authenticateAccessToken, requireAdmin, imageUpload, async (req, res, next) => {
   try {
-    const validationError = validateInfo(req.body);
+    const requestData = readInfoRequest(req);
+    const validationError = validateInfo(requestData);
     if (validationError) return res.status(400).json({ message: validationError });
 
-    const info = await Info.findOneAndUpdate(
-      {},
-      { $set: cleanUpdates(req.body) },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    const existing = await Info.findOne();
+    const info = await saveWithImages(
+      req,
+      existing,
+      (payload) => {
+        const updates = cleanUpdates(payload);
+        if (!existing) return Info.create(updates);
+        existing.set(updates);
+        return existing.save();
+      },
+      ["mainImage"],
     );
     res.json(info);
   } catch (error) {

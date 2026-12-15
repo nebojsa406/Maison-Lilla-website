@@ -214,6 +214,24 @@ export default function LocationEditor() {
     }));
   };
 
+  const clearMainImage = () => {
+    setMainImageFile(null);
+    updateField("mainImage", { url: "", publicId: "" });
+    updateField("mainImageUrl", "");
+    updateField("mainImagePublicId", "");
+  };
+
+  const clearSectionMainImage = (index) => {
+    setSectionMainFiles((current) => {
+      const next = { ...current };
+      delete next[index];
+      return next;
+    });
+    updateSection(index, "mainImage", { url: "", publicId: "" });
+    updateSection(index, "mainImageUrl", "");
+    updateSection(index, "mainImagePublicId", "");
+  };
+
   const submitLogin = async (event) => {
     event.preventDefault();
     try {
@@ -309,6 +327,8 @@ export default function LocationEditor() {
           selectGalleryFiles={selectGalleryFiles}
           galleryFiles={galleryFiles}
           removeImage={removeImage}
+          clearMainImage={clearMainImage}
+          hasMainImage={Boolean(mainImageUrl || mainImageFile)}
           locationsLoading={locationsLoading}
         />
 
@@ -353,6 +373,7 @@ export default function LocationEditor() {
             sectionMainFiles={sectionMainFiles}
             sectionGalleryFiles={sectionGalleryFiles}
             removeImage={removeImage}
+            clearSectionMainImage={clearSectionMainImage}
             locationsLoading={locationsLoading}
             isPersisted={Boolean(draft._id)}
           />
@@ -378,6 +399,8 @@ function MainInfoEdit({
   selectGalleryFiles,
   galleryFiles,
   removeImage,
+  clearMainImage,
+  hasMainImage,
   locationsLoading,
 }) {
   return (
@@ -442,6 +465,15 @@ function MainInfoEdit({
       >
         Choose main image
       </button>
+      {hasMainImage && (
+        <button
+          type="button"
+          className={styles.btn}
+          onClick={clearMainImage}
+        >
+          Remove main image
+        </button>
+      )}
       {galleryFiles.length > 0 && (
         <p>{galleryFiles.length} gallery image(s) ready to upload</p>
       )}
@@ -534,6 +566,7 @@ function SectionEdit({
   sectionMainFiles,
   sectionGalleryFiles,
   removeImage,
+  clearSectionMainImage,
   locationsLoading,
   isPersisted,
 }) {
@@ -595,6 +628,15 @@ function SectionEdit({
           }
         />
       </label>
+      {(imageUrl || sectionMainFiles[sectionIndex]) && (
+        <button
+          type="button"
+          className={styles.btn}
+          onClick={() => clearSectionMainImage(sectionIndex)}
+        >
+          Remove section main image
+        </button>
+      )}
       {(sectionGalleryFiles[sectionIndex]?.length || 0) > 0 && (
         <p>
           {sectionGalleryFiles[sectionIndex].length} section image(s) ready

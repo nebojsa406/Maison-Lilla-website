@@ -12,6 +12,7 @@ const days = [
 
 function createEmptyInfo() {
   return {
+    mainImage: { url: "", publicId: "" },
     contact: {
       name: "",
       phone: "",
@@ -99,17 +100,20 @@ export const createInfoSlice = (set, get) => ({
     }
   },
 
-  saveInfo: async (infoData = get().info, accessToken) => {
+  saveInfo: async (infoData = get().info, files = {}, accessToken) => {
     const token = accessToken || get().accessToken;
     set({ infoSaving: true, infoError: null });
     try {
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(infoData));
+      if (files.mainImage) formData.append("mainImage", files.mainImage);
+
       const data = await createAuthenticatedRequest(
         `${getApiUrl()}/info/current`,
         {
           method: "PUT",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(infoData),
+          body: formData,
         },
         token,
         get,

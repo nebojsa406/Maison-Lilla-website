@@ -9,8 +9,17 @@ const daySchema = new mongoose.Schema(
   { _id: false },
 );
 
+const imageSchema = new mongoose.Schema(
+  {
+    url: { type: String, default: "" },
+    publicId: { type: String, default: "" },
+  },
+  { _id: false },
+);
+
 const infoSchema = new mongoose.Schema(
   {
+    mainImage: { type: imageSchema, default: () => ({}) },
     contact: {
       name: { type: String, required: true, trim: true },
       phone: { type: String, required: true, trim: true },
