@@ -18,14 +18,10 @@ module.exports = {
     city: "Podgorica",
     postal: "81000",
   },
-  workTime: {
-    monday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
-    tuesday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
-    wednesday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
-    thursday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
-    friday: { openTime: "09:00", closeTime: "20:00", isOpen: true },
-    saturday: { openTime: "10:00", closeTime: "16:00", isOpen: true },
-    sunday: { openTime: "", closeTime: "", isOpen: false },
-  },
+  workTime: [
+    { date: "2027-01-01", start: "10:00", end: "22:00" },
+    { date: "2027-01-02", start: "10:00", end: "22:00" },
+    { date: "2027-01-03", start: "10:00", end: "22:00" },
+  ],
   extra: "Mock business information. Update these details in the admin info editor.",
 };

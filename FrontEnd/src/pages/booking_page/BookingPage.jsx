@@ -24,39 +24,34 @@ function getTimeInMinutes(time) {
   return hours * 60 + minutes;
 }
 
+function getOpeningTimeSlots(workTime, date) {
+  if (!Array.isArray(workTime) || !date) return [];
+
+  const schedules = workTime.filter((entry) => entry.date === date);
+  const slots = new Set();
+  for (const schedule of schedules) {
+    if (
+      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.start) ||
+      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.end)
+    ) {
+      continue;
+    }
+
+    const start = getTimeInMinutes(schedule.start);
+    const end = getTimeInMinutes(schedule.end);
+    if (end <= start) continue;
+
+    for (let minutes = start; minutes < end; minutes += 30) {
+      const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
+      const remainder = String(minutes % 60).padStart(2, "0");
+      slots.add(`${hours}:${remainder}`);
+    }
+  }
+  return [...slots].sort();
+}
+
 export default function BookingPage() {
   const workTimeInfo = useDataStore((state) => state.info.workTime);
-  function dynamicTimeSlotFormater() {
-    //1. parse day in week from date input field
-    //2. compare that day in week string with what ur iterating string
-    //3. if match is found see if its working or not working.
-    //4. if its working day then display generate strings array for working times gap 30min
-
-    return ["pusi", "kurac"];
-  }
-  console.log("info: ",workTimeInfo);
-  const [timeSlotss, setTimeSlotss] = useState(!workTimeInfo ? [
-    "10:00",
-    "10:30",
-    "11:00",
-    "11:30",
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "15:00",
-    "15:30",
-    "16:00",
-    "16:30",
-    "17:00",
-    "17:30",
-    "18:00",
-    "18:30",
-    "19:00",
-    "19:30",
-  ] : dynamicTimeSlotFormater());
   const dateToday = getLocalDateString();
   const currentTimeInMinutes = getTimeInMinutes(
     `${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`,
@@ -147,7 +142,7 @@ export default function BookingPage() {
     };
   }, [selectedDate]);
 
-  const timeSlots = timeSlotss.map((time) => {
+  const timeSlots = getOpeningTimeSlots(workTimeInfo, selectedDate).map((time) => {
     const timeSlot = getTimeInMinutes(time);
 
     for (const takenTime of takenTimes) {
@@ -377,25 +372,31 @@ export default function BookingPage() {
           <div className={styles.booking_page_time_section}>
             <p className={styles.booking_page_eyebrow}>CHOOSE A TIME</p>
             <div className={styles.booking_page_time_grid}>
-              {timeSlots.map((slot, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={[
-                    styles.booking_page_time_btn,
-                    !slot.available &&
-                      styles.booking_page_time_btn_unavailable,
-                    selectedTime === slot.time &&
-                      styles.booking_page_time_btn_selected,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onClick={() => setSelectedTime(slot.time)}
-                  disabled={!slot.available}
-                >
-                  {slot.time}
-                </button>
-              ))}
+              {timeSlots.length > 0 ? (
+                timeSlots.map((slot, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={[
+                      styles.booking_page_time_btn,
+                      !slot.available &&
+                        styles.booking_page_time_btn_unavailable,
+                      selectedTime === slot.time &&
+                        styles.booking_page_time_btn_selected,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onClick={() => setSelectedTime(slot.time)}
+                    disabled={!slot.available}
+                  >
+                    {slot.time}
+                  </button>
+                ))
+              ) : (
+                <p className={styles.booking_page_time_empty}>
+                  No opening hours are listed for this date.
+                </p>
+              )}
             </div>
           </div>
           <div className={styles.booking_page_details_section}>

@@ -1,18 +1,15 @@
 import { createAuthenticatedRequest, getApiUrl, readResponse } from "../api.js";
 
-const days = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
+function normalizeDate(date) {
+  const match = typeof date === "string" && /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(date);
+  if (!match) return "";
+
+  const [, year, month, day] = match;
+  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
 
 function createEmptyInfo() {
   return {
-    mainImage: { url: "", publicId: "" },
     contact: {
       name: "",
       phone: "",
@@ -28,12 +25,7 @@ function createEmptyInfo() {
       pintrest: "",
     },
     location: { street: "", city: "", postal: "" },
-    workTime: Object.fromEntries(
-      days.map((day) => [
-        day,
-        { openTime: "", closeTime: "", isOpen: false },
-      ]),
-    ),
+    workTime: [],
     extra: "",
   };
 }
@@ -45,12 +37,13 @@ function mergeInfo(info) {
     ...info,
     contact: { ...emptyInfo.contact, ...info.contact },
     location: { ...emptyInfo.location, ...info.location },
-    workTime: Object.fromEntries(
-      days.map((day) => [
-        day,
-        { ...emptyInfo.workTime[day], ...info.workTime?.[day] },
-      ]),
-    ),
+    workTime: Array.isArray(info.workTime)
+      ? info.workTime.map((entry) => ({
+          date: normalizeDate(entry.date),
+          start: entry.start || "",
+          end: entry.end || "",
+        }))
+      : [],
   };
 }
 
@@ -100,20 +93,17 @@ export const createInfoSlice = (set, get) => ({
     }
   },
 
-  saveInfo: async (infoData = get().info, files = {}, accessToken) => {
+  saveInfo: async (infoData = get().info, accessToken) => {
     const token = accessToken || get().accessToken;
     set({ infoSaving: true, infoError: null });
     try {
-      const formData = new FormData();
-      formData.append("data", JSON.stringify(infoData));
-      if (files.mainImage) formData.append("mainImage", files.mainImage);
-
       const data = await createAuthenticatedRequest(
         `${getApiUrl()}/info/current`,
         {
           method: "PUT",
           credentials: "include",
-          body: formData,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(infoData),
         },
         token,
         get,

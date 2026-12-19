@@ -1,25 +1,70 @@
 const mongoose = require("mongoose");
 
-const daySchema = new mongoose.Schema(
-  {
-    openTime: { type: String, default: "" },
-    closeTime: { type: String, default: "" },
-    isOpen: { type: Boolean, default: false },
-  },
-  { _id: false },
-);
+function daysInMonth(year, month) {
+  if (month !== 2) return [4, 6, 9, 11].includes(month) ? 30 : 31;
+  const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return isLeapYear ? 29 : 28;
+}
 
-const imageSchema = new mongoose.Schema(
+function isValidCalendarDate(date) {
+  if (typeof date !== "string") return false;
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(date);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return (
+    year >= 1 &&
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= daysInMonth(year, month)
+  );
+}
+
+const worktimeExample2 = [
   {
-    url: { type: String, default: "" },
-    publicId: { type: String, default: "" },
+    date: "2027-1-1",
+
+    start: "10:00",
+    end: "22:00",
   },
-  { _id: false },
+
+  {
+    date: "2027-1-2",
+
+    start: "10:00",
+    end: "22:00",
+  },
+
+  {
+    date: "2027-1-3",
+
+    start: "10:00",
+    end: "22:00",
+  },
+];
+
+const workTimeEntrySchema = new mongoose.Schema(
+  {
+    date: {
+      type: String,
+      required: true,
+      match: /^\d{4}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])$/,
+      validate: {
+        validator: isValidCalendarDate,
+        message: "date must be a valid calendar date",
+      },
+    },
+    start: { type: String, required: true },
+    end: { type: String, required: true },
+  },
+  { _id: false, strict: "throw" },
 );
 
 const infoSchema = new mongoose.Schema(
   {
-    mainImage: { type: imageSchema, default: () => ({}) },
     contact: {
       name: { type: String, required: true, trim: true },
       phone: { type: String, required: true, trim: true },
@@ -39,15 +84,7 @@ const infoSchema = new mongoose.Schema(
       city: { type: String, required: true },
       postal: { type: String, required: true },
     },
-    workTime: {
-      monday: { type: daySchema, default: () => ({}) },
-      tuesday: { type: daySchema, default: () => ({}) },
-      wednesday: { type: daySchema, default: () => ({}) },
-      thursday: { type: daySchema, default: () => ({}) },
-      friday: { type: daySchema, default: () => ({}) },
-      saturday: { type: daySchema, default: () => ({}) },
-      sunday: { type: daySchema, default: () => ({}) },
-    },
+    workTime: { type: [workTimeEntrySchema], default: () => worktimeExample2 },
     extra: { type: String, default: "" },
   },
   { versionKey: false },

@@ -43,67 +43,6 @@
   gap: 20px;
 }
 
-.image_editor {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding: 26px;
-  border: 1px solid #e4e1dc;
-  border-radius: 12px;
-  background: #faf9f7;
-}
-
-.image_editor h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.image_preview {
-  width: min(520px, 100%);
-  height: 240px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #e4e1dc;
-  border-radius: 8px;
-  background: #f0efed;
-}
-
-.image_preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.image_preview p {
-  color: #777;
-}
-
-.image_controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.image_controls label {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.image_remove_button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #dedbd5;
-  border-radius: 7px;
-  background: #fff;
-  color: #292929;
-  font: inherit;
-  cursor: pointer;
-}
-
 .contact_info_container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -218,37 +157,25 @@
 
 .day_container {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) repeat(2, minmax(100px, 160px)) auto;
-  align-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
   gap: 12px;
-  padding: 7px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #ebe8e3;
 }
 
-.day_container:last-child {
-  border-bottom: 0;
-}
-
-.day_container p {
-  margin: 0;
-  color: #45433f;
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: capitalize;
-}
-
-.day_label {
-  color: #45433f;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.open_checkbox {
-  display: flex;
-  align-items: center;
+.schedule_field {
+  display: grid;
   gap: 6px;
   color: #45433f;
   font-size: 13px;
+  font-weight: 500;
+}
+
+.empty_worktime {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
 }
 
 .showcase_container h2 {
@@ -284,6 +211,27 @@
 .save_button:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.add_schedule_button,
+.remove_schedule_button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #dedbd5;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.add_schedule_button {
+  align-self: flex-start;
+  background: #292929;
+  color: #fff;
+}
+
+.remove_schedule_button {
+  background: #fff;
+  color: #292929;
 }
 
 .status_message {
@@ -332,8 +280,13 @@
   }
 
   .day_container {
-    grid-template-columns: minmax(70px, 0.8fr) repeat(2, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .remove_schedule_button {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .worktime_input {
@@ -343,12 +296,8 @@
 
 @media (max-width: 380px) {
   .day_container {
-    grid-template-columns: minmax(58px, 0.8fr) repeat(2, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-  }
-
-  .day_container p {
-    font-size: 12px;
   }
 
   .worktime_input {

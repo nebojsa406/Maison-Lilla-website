@@ -462,6 +462,12 @@
   max-width: 600px;
 }
 
+.booking_page_time_empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--txt2);
+}
+
 .booking_page_time_btn {
   font-family: "Space Mono", monospace;
   font-size: 12.5px;
