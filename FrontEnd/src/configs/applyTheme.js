@@ -1,4 +1,4 @@
-import { basicTheme, extremeTheme, lightTheme, darkTheme } from "./configData";
+import { extremeTheme } from "./configData";
 
 export function applyTheme(vars = extremeTheme) {
   const root = document.documentElement;

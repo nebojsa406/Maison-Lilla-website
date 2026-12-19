@@ -39,6 +39,56 @@ function validateAppointment(body) {
   return null;
 }
 
+async function getAppointmentsByPhone(req, res, next) {
+  try {
+    const phone =
+      typeof req.params.phone === "string"
+        ? req.params.phone.trim()
+        : typeof req.query.phone === "string"
+          ? req.query.phone.trim()
+          : "";
+    if (!phone) return res.status(400).json({ message: "phone is required" });
+    const appointments = await Appointment.find({ phone }).sort({
+      date: 1,
+      time: 1,
+    });
+    res.json({ appointments });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getTakenTimes(req, res, next) {
+  try {
+    const range = dateRange(req.params.date);
+    if (!range) {
+      return res.status(400).json({ message: "date must use YYYY-MM-DD format" });
+    }
+    const appointments = await Appointment.find(
+      { date: { $gte: range.start, $lt: range.end } },
+      { date: 1, time: 1, _id: 0 },
+    ).sort({ time: 1 });
+    res.json({ times: appointments });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getAppointmentsByDate(req, res, next) {
+  try {
+    const range = dateRange(req.params.date);
+    if (!range) {
+      return res.status(400).json({ message: "date must use YYYY-MM-DD format" });
+    }
+    const appointments = await Appointment.find({
+      date: { $gte: range.start, $lt: range.end },
+    }).sort({ time: 1 });
+    res.json({ appointments });
+  } catch (error) {
+    next(error);
+  }
+}
+
 router.post("/", crudLimiter, async (req, res, next) => {
   try {
     const error = validateAppointment(req.body || {});
@@ -76,68 +126,13 @@ router.get("/", browseLimiter, authenticateAccessToken, requireAdmin, async (req
   }
 });
 
-router.get("/phone/:phone", browseLimiter, async (req, res, next) => {
-  try {
-    const phone = req.params.phone.trim();
-    if (!phone) return res.status(400).json({ message: "phone is required" });
-    const appointments = await Appointment.find({ phone }).sort({ date: 1, time: 1 });
-    res.json({ appointments });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/search", browseLimiter, async (req, res, next) => {
-  try {
-    const phone = typeof req.query.phone === "string" ? req.query.phone.trim() : "";
-    if (!phone) return res.status(400).json({ message: "phone is required" });
-    const appointments = await Appointment.find({ phone }).sort({ date: 1, time: 1 });
-    res.json({ appointments });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/taken-times/:date", browseLimiter, async (req, res, next) => {
-  try {
-    const range = dateRange(req.params.date);
-    if (!range) return res.status(400).json({ message: "date must use YYYY-MM-DD format" });
-    const appointments = await Appointment.find(
-      { date: { $gte: range.start, $lt: range.end } },
-      { date: 1, time: 1, _id: 0 },
-    ).sort({ time: 1 });
-    res.json({ times: appointments });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/taken/:date", browseLimiter, async (req, res, next) => {
-  try {
-    const range = dateRange(req.params.date);
-    if (!range) return res.status(400).json({ message: "date must use YYYY-MM-DD format" });
-    const appointments = await Appointment.find(
-      { date: { $gte: range.start, $lt: range.end } },
-      { date: 1, time: 1, _id: 0 },
-    ).sort({ time: 1 });
-    res.json({ times: appointments });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/date/:date", browseLimiter, async (req, res, next) => {
-  try {
-    const range = dateRange(req.params.date);
-    if (!range) return res.status(400).json({ message: "date must use YYYY-MM-DD format" });
-    const appointments = await Appointment.find({
-      date: { $gte: range.start, $lt: range.end },
-    }).sort({ time: 1 });
-    res.json({ appointments });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(["/phone/:phone", "/search"], browseLimiter, getAppointmentsByPhone);
+router.get(
+  ["/taken-times/:date", "/taken/:date"],
+  browseLimiter,
+  getTakenTimes,
+);
+router.get("/date/:date", browseLimiter, getAppointmentsByDate);
 
 router.patch("/:id", crudLimiter, authenticateAccessToken, requireAdmin, async (req, res, next) => {
   try {
