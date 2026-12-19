@@ -7,8 +7,27 @@ const contactEmail = "info-MaisonLilla01@gmail.com";
 const workingDays = ["monday", "friday"];
 const notWorkingDays = ["saturaday", "sunday"];
 const workingTime = ["8 am", "10:30 pm"];
+import { useDataStore } from "../../store/useDataStore.js";
 
 export default function Footer() {
+  const info = useDataStore((state) => state.info);
+  console.log(info);
+  function Working() {
+    return (
+      <div className={styles.footer_text_container}>
+        <div>
+          <p className={styles.footer_text}>monday: </p>
+          <p className={styles.footer_text}>Tuesday: </p>
+          <p className={styles.footer_text}>Wednesday: </p>
+          <p className={styles.footer_text}>Thursday: </p>
+          <p className={styles.footer_text}>Friday: </p>
+          <p className={styles.footer_text}>Saturday: </p>
+          <p className={styles.footer_text}>Sunday: </p>
+        </div>
+        <p className={styles.footer_text}>call us: {info.contact.phone}</p>
+      </div>
+    );
+  }
   return (
     <footer className={styles.footer}>
       <div className={styles.footer_content}>
@@ -16,18 +35,21 @@ export default function Footer() {
           <div className={styles.footer_logo_section_inner}>
             <div className={styles.footer_logo}>M/L beauty</div>
             <div className={styles.footer_logo_text}>
-              <h2 className={styles.footer_title}>Maison Lilla</h2>
+              <h2 className={styles.footer_title}>{info.contact.name}</h2>
               <p className={styles.footer_subtitle}>BARBERSHOP · EST. 2018</p>
             </div>
           </div>
           <p className={styles.footer_description}>
-            A neighborhood barbershop for people. Our Email: {contactEmail}
+            A neighborhood barbershop for people. Our Email:{" "}
+            {info.contact.email}
           </p>
         </div>
 
         <div className={styles.footer_section}>
           <h3 className={styles.footer_heading}>VISIT</h3>
-          <p className={styles.footer_text}>{address}</p>
+          <p
+            className={styles.footer_text}
+          >{`${info.location.street} ${info.location.city}`}</p>
           <p className={styles.footer_text}>First floor, Midtown</p>
           <Link to="/location" className={styles.footer_link}>
             Get directions →
@@ -35,15 +57,8 @@ export default function Footer() {
         </div>
 
         <div className={styles.footer_section}>
-          <h3 className={styles.footer_heading}>HOURS</h3>
-          <p className={styles.footer_text}>
-            {workingDays[0]} - {workingDays[1]}: {workingTime[0]} -{" "}
-            {workingTime[1]}
-          </p>
-          <p className={styles.footer_text}>
-            {notWorkingDays[0]} - {notWorkingDays[1]}: Closed
-          </p>
-          <p className={styles.footer_text}>call us: {contactNum}</p>
+          <h3 className={styles.footer_heading}>WORKING</h3>
+          <Working />
         </div>
 
         <div className={styles.footer_section}>

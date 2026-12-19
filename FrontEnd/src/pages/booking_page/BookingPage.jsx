@@ -239,14 +239,6 @@ export default function BookingPage() {
     setSearchPhone("");
   }
 
-  function dateComparison(dateA, dateB) {
-    //is date A bigger then date B
-    if (dateA >= dateB) {
-      return true;
-    }
-    return false;
-  }
-
   function handleDateShift(days) {
     const [year, month, day] = (selectedDate || dateToday)
       .split("-")
@@ -262,37 +254,32 @@ export default function BookingPage() {
 
   return (
     <div className={styles.booking_page}>
-      {showAppointmentSearch && ( //search appointment
-        <AppointmentSearch
-          searchPhone={searchPhone}
-          setSearchPhone={setSearchPhone}
-          onClose={() => setShowAppointmentSearch(false)}
-          onSearch={handleSearchByPhone}
-          isSearching={isSearching}
-        />
-      )}
-      {!showAppointmentSearch && ( //expand search appointment
-        <button
-          type="button"
-          aria-label="Open appointment search"
-          className={styles.open_appointment_search_btn}
-          onClick={() => setShowAppointmentSearch(true)}
-        >
-          <span className={styles.appointment_search_icon}>+</span>
-        </button>
-      )}
-      {showAppointments && ( //FOUND appointments template
-        <ResultsTemplate
-          appointments={appointmentsByPhone}
-          onClose={handleCloseAppointments}
-          dateComparison={dateComparison}
-          dateToday={dateToday}
-        />
-      )}
+      <section className={styles.booking_page_section}>
+        <div className={styles.booking_page_title_wrapper}>
+          <p className={styles.booking_page_eyebrow}>BOOK APPOINTMENTS</p>
+          <h2>Claim your chair.</h2>
+        </div>
 
-      {!showAppointments &&
-        showAppointmentSearch && ( //OPEN/CLOSE appointments template
-          <div className={styles.appointment_search_reopen}>
+        <div className={styles.appointment_tools_section}>
+          {showAppointmentSearch ? (
+            <AppointmentSearch
+              searchPhone={searchPhone}
+              setSearchPhone={setSearchPhone}
+              onClose={() => setShowAppointmentSearch(false)}
+              onSearch={handleSearchByPhone}
+              isSearching={isSearching}
+            />
+          ) : (
+            <button
+              type="button"
+              className={styles.open_appointment_search_btn}
+              onClick={() => setShowAppointmentSearch(true)}
+            >
+              Find an appointment
+            </button>
+          )}
+
+          {!showAppointments && showAppointmentSearch && (
             <button
               type="button"
               className={styles.open_appointments_list}
@@ -300,12 +287,14 @@ export default function BookingPage() {
             >
               open
             </button>
-          </div>
-        )}
-      <section className={styles.booking_page_section}>
-        <div className={styles.booking_page_title_wrapper}>
-          <p className={styles.booking_page_eyebrow}>BOOK APPOINTMENTS</p>
-          <h2>Claim your chair.</h2>
+          )}
+
+          {showAppointments && (
+            <ResultsTemplate
+              appointments={appointmentsByPhone}
+              onClose={handleCloseAppointments}
+            />
+          )}
         </div>
 
         <form onSubmit={handleConfirmAppointment}>

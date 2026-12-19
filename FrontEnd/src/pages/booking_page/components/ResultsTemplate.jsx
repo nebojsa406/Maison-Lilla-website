@@ -3,7 +3,10 @@ import styles from "./ResultsTemplate.module.css";
 
 export function ResultsTemplate({ appointments = [], onClose }) {
     return (
-        <div className={styles.appointment_results_template}>
+        <section
+            className={styles.appointment_results_template}
+            aria-label="Appointment search results"
+        >
             <button
                 type="button"
                 className={styles.close_appointments_btn}
@@ -12,12 +15,7 @@ export function ResultsTemplate({ appointments = [], onClose }) {
                 Close
             </button>
             <div
-                className={[
-                    styles.appointment_results_template_inner,
-                    appointments.length > 3 && styles.has_scroll,
-                ]
-                    .filter(Boolean)
-                    .join(" ")}
+                className={styles.appointment_results_template_inner}
             >
                 {appointments.map((item) => (
                     <AppointmentCard
@@ -26,6 +24,6 @@ export function ResultsTemplate({ appointments = [], onClose }) {
                     />
                 ))}
             </div>
-        </div>
+        </section>
     );
 }

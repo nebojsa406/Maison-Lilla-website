@@ -1,40 +1,21 @@
 .appointment_search {
-    background-color: var(--bg);
-    border-radius: 6px 6px 0 0;
-    position: fixed;
-    top: calc(var(--site-header-height) + 15px);
-    right: 3rem;
-    z-index: 11;
-    display: grid;
-    width: 413px;
     box-sizing: border-box;
-    grid-template-columns: auto minmax(210px, 250px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    row-gap: 4px;
-    column-gap: 12px;
-    padding-left: 5px;
-}
-
-.appointment_search_reopen {
-    background-color: var(--bg);
-    border-radius: 0 0 6px 6px;
-    position: fixed;
-    padding-top: 5px;
-    padding-left: 5px;
-    padding-bottom: 5px;
-    top: calc(var(--site-header-height) + 88px);
-    right: 3rem;
-    z-index: 10;
-    display: grid;
-    width: 413px;
-    box-sizing: border-box;
-    grid-template-columns: auto minmax(210px, 250px);
+    gap: 8px 12px;
+    width: 100%;
+    max-width: 640px;
+    padding: 16px;
+    border: 1px solid var(--border4);
+    border-radius: 6px;
+    background: var(--bg);
 }
 
 .close_appointment_search_btn {
-    position: fixed;
-    top: calc(var(--site-header-height) + 96px);
-    right: calc(3rem + 5px);
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
     width: 20px;
     height: 20px;
     box-sizing: border-box;
@@ -65,37 +46,9 @@
     transform: translateY(-1px);
 }
 
-.open_appointment_search_btn {
-    position: fixed;
-    top: calc(var(--site-header-height) + 25px);
-    right: 3rem;
-    z-index: 10;
-    width: 24px;
-    height: 24px;
-    box-sizing: border-box;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    border: 1px solid var(--txt2);
-    border-radius: 50%;
-    color: var(--txt1);
-    background: var(--border3);
-    font-family: 'Space Mono', monospace;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.open_appointment_search_btn:hover,
-.open_appointment_search_btn:focus-visible {
-    color: var(--txt1);
-    background: var(--bg3);
-    outline: none;
-}
-
 .appointment_search label {
+    grid-column: 1;
+    grid-row: 1;
     color: var(--txt1);
     font-family: 'Space Mono', monospace;
     font-size: 12px;
@@ -104,6 +57,8 @@
 }
 
 .appointment_search input {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
     box-sizing: border-box;
     padding: 11px 14px;
@@ -116,7 +71,8 @@
 }
 
 .appointment_search_format {
-    grid-column: 2;
+    grid-column: 1 / -1;
+    grid-row: 3;
     margin: 0;
     padding: 2px 0;
     color: var(--txt2);
@@ -128,53 +84,28 @@
 
 .appointment_search .search_appointment_btn {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 4;
     align-self: start;
+    justify-self: start;
+    padding: 7px 12px;
+    border: 1px solid var(--txt2);
+    border-radius: 2px;
+    color: var(--txt1);
+    background: var(--border3);
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
 }
 
-.open_appointments_list {
-    grid-column: 1;
-    grid-row: 1;
-    padding: 5px 0px;
-    width: 155px;
-    line-height: normal;
-    text-align: center;
-    white-space: normal;
+.appointment_search .search_appointment_btn:hover:not(:disabled),
+.appointment_search .search_appointment_btn:focus-visible {
+    background: var(--bg3);
+    outline: none;
 }
 
 @media (max-width: 700px) {
-    .appointment_search {
-        top: calc(var(--site-header-height) + 15px);
-        right: 1.25rem;
-        left: 1.25rem;
-        width: auto;
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .appointment_search .appointment_search_format {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    .appointment_search .search_appointment_btn {
-        grid-row: 3;
-    }
-
-    .appointment_search_reopen {
-        top: calc(var(--site-header-height) + 115px);
-        right: 1.25rem;
-        left: 1.25rem;
-        width: auto;
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .close_appointment_search_btn {
-        top: calc(var(--site-header-height) + 123px);
-        right: calc(1.25rem + 5px);
-    }
-
-    .open_appointment_search_btn {
-        top: calc(var(--site-header-height) + 25px);
-        right: 1.25rem;
+    .appointment_search input {
+        min-width: 0;
     }
 }

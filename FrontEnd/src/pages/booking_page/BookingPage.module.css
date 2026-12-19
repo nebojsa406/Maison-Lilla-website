@@ -12,141 +12,32 @@
   align-items: center;
 }
 
-.appointment_search {
-  background-color: var(--bg);
-  border-radius: 6px 6px 0 0;
-  position: fixed;
-  top: calc(var(--site-header-height) + 15px);
-  right: 3rem;
-  z-index: 11;
-  display: grid;
-  width: 413px;
-  box-sizing: border-box;
-  grid-template-columns: auto minmax(210px, 250px);
-  align-items: center;
-  row-gap: 4px;
-  column-gap: 12px;
-  padding-left: 5px;
-}
-
-.appointment_search_reopen {
-  background-color: var(--bg);
-  border-radius: 0 0 6px 6px;
-  position: fixed;
-  padding-top: 5px;
-  padding-left: 5px;
-  padding-bottom: 5px;
-  top: calc(var(--site-header-height) + 88px);
-  right: 3rem;
-  z-index: 10;
-  display: grid;
-  width: 413px;
-  box-sizing: border-box;
-  grid-template-columns: auto minmax(210px, 250px);
-}
-
-.close_appointment_search_btn {
-  position: fixed;
-  top: calc(var(--site-header-height) + 96px);
-  right: calc(3rem + 5px);
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+.open_appointment_search_btn {
+  align-self: flex-start;
+  padding: 10px 14px;
   border: 1px solid var(--border4);
-  border-radius: 50%;
+  border-radius: 3px;
   color: var(--txt1);
   background: var(--bg2);
   font-family: "Space Mono", monospace;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.close_appointment_search_btn:hover,
-.close_appointment_search_btn:focus-visible {
-  color: var(--txt1);
-  background: var(--border3);
-  outline: none;
-}
-
-.appointment_search_icon {
-  display: block;
-  transform: translateY(-1px);
-}
-
-.open_appointment_search_btn {
-  position: fixed;
-  top: calc(var(--site-header-height) + 25px);
-  right: 3rem;
-  z-index: 10;
-  width: 24px;
-  height: 24px;
-  box-sizing: border-box;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  border: 1px solid var(--txt2);
-  border-radius: 50%;
-  color: var(--txt1);
-  background: var(--border3);
-  font-family: "Space Mono", monospace;
-  font-size: 18px;
-  line-height: 1;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .open_appointment_search_btn:hover,
 .open_appointment_search_btn:focus-visible {
-  color: var(--txt1);
-  background: var(--bg3);
+  background: var(--border3);
   outline: none;
 }
 
-.appointment_search label {
-  color: var(--txt1);
-  font-family: "Space Mono", monospace;
-  font-size: 12px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.appointment_search input {
+.appointment_tools_section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   width: 100%;
-  box-sizing: border-box;
-  padding: 11px 14px;
-  border: 1px solid var(--border4);
-  border-radius: 2px;
-  background: var(--bg2);
-  color: var(--txt1);
-  font-family: "Work Sans", sans-serif;
-  font-size: 14px;
 }
 
-.appointment_search_format {
-  grid-column: 2;
-  margin: 0;
-  padding: 2px 0;
-  color: var(--txt2);
-  font-family: "Space Mono", monospace;
-  font-size: 13px;
-  letter-spacing: 0.03em;
-  line-height: 1.5;
-}
-
-.search_appointment_btn {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: start;
-}
-
-.search_appointment_btn,
 .open_appointments_list {
   font-family: "Space Mono", monospace;
   font-size: 12px;
@@ -162,8 +53,6 @@
     color 0.2s ease;
 }
 
-.search_appointment_btn:hover,
-.search_appointment_btn:focus-visible,
 .open_appointments_list:hover,
 .open_appointments_list:focus-visible {
   color: var(--txt1);
@@ -172,139 +61,15 @@
 }
 
 .open_appointments_list {
-  grid-column: 1;
-  grid-row: 1;
-  padding: 5px 0px;
-  width: 155px;
-  line-height: normal;
-  text-align: center;
-  white-space: normal;
-}
-
-.appointment_results_template {
-  position: fixed;
-  top: calc(var(--site-header-height) + 125px);
-  right: 3rem;
-  z-index: 9;
-  width: min(100% - 6rem, 512px);
-  max-height: calc(100vh - var(--site-header-height) - 132px);
-  min-height: 180px;
-  box-sizing: border-box;
-  padding: 12px;
-  border: 1px solid var(--border4);
-  border-radius: 6px;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.appointment_results_template_inner {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  overflow-y: hidden;
-  padding-right: 4px;
-  scrollbar-color: var(--txt2) transparent;
-  scrollbar-width: thin;
-}
-
-.appointment_results_template_inner.has_scroll {
-  max-height: 250px;
-  overflow-y: auto;
-}
-
-.appointment_results_template_inner::-webkit-scrollbar {
-  width: 6px;
-}
-
-.appointment_results_template_inner::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.appointment_results_template_inner::-webkit-scrollbar-thumb {
-  background: var(--txt2);
-  border-radius: 999px;
-}
-
-.appointment_popout_backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: block;
-  box-sizing: border-box;
-  padding: 24px;
-  background: color-mix(in srgb, var(--txt1) 78%, transparent);
-  backdrop-filter: blur(5px);
-}
-
-.appointment_popout_dialog {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(960px, calc(100vw - 48px));
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 26px;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--border3);
-  border-radius: 8px;
-  background: var(--gradient2);
-  box-shadow: var(--shadow3);
-}
-
-.appointment_popout_dialog h2 {
-  margin: 0 0 18px;
-  color: var(--txt2);
-  font-family: "Work Sans", sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.appointment_popout_close {
-  position: absolute;
-  top: 20px;
-  right: 20px;
+  align-self: flex-start;
   padding: 7px 12px;
-  border: 1px solid var(--txt2);
+  border: 1px solid var(--border4);
   border-radius: 3px;
   color: var(--txt1);
-  background: var(--bg);
-  font-family: "Space Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-}
-
-.appointment_popout_close:hover,
-.appointment_popout_close:focus-visible {
-  color: var(--txt1);
-  background: var(--border3);
-  outline: none;
-}
-
-.close_appointments_btn {
+  background: var(--bg2);
   font-family: "Space Mono", monospace;
   font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--txt1);
-  background: var(--border3);
-  border: 1px solid var(--txt2);
-  border-radius: 2px;
-  padding: 5px 10px;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.close_appointments_btn:hover,
-.close_appointments_btn:focus-visible {
-  color: var(--txt1);
-  background: var(--bg3);
-  outline: none;
 }
 
 .booking_page_section {
@@ -313,6 +78,7 @@
   align-items: start;
   justify-content: center;
   gap: 50px;
+  width: min(100%, 700px);
 }
 
 .booking_page_section form {
@@ -586,7 +352,7 @@
 
 @media (max-width: 700px) {
   .booking_page {
-    padding: calc(var(--site-header-height) + 170px) 1.25rem 40px;
+    padding: calc(var(--site-header-height) + 32px) 1.25rem 40px;
   }
 
   .booking_page_submit_btn {
@@ -596,65 +362,4 @@
     align-self: center;
   }
 
-  .appointment_search {
-    top: calc(var(--site-header-height) + 15px);
-    right: 1.25rem;
-    left: 1.25rem;
-    width: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .appointment_search .appointment_search_format {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .appointment_search .search_appointment_btn {
-    grid-row: 3;
-  }
-
-  .appointment_search_reopen {
-    top: calc(var(--site-header-height) + 115px);
-    right: 1.25rem;
-    left: 1.25rem;
-    width: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .close_appointment_search_btn {
-    top: calc(var(--site-header-height) + 123px);
-    right: calc(1.25rem + 5px);
-  }
-
-  .open_appointment_search_btn {
-    top: calc(var(--site-header-height) + 25px);
-    right: 1.25rem;
-  }
-
-  .appointment_results_template {
-    top: calc(var(--site-header-height) + 150px);
-    right: 1.25rem;
-    width: calc(100% - 2.5rem);
-    max-height: calc(100vh - var(--site-header-height) - 157px);
-  }
-
-  .appointment_popout_backdrop {
-    padding: 16px;
-  }
-
-  .appointment_popout_dialog {
-    width: 100%;
-    max-height: calc(100vh - 32px);
-    padding: 20px 16px;
-  }
-
-  .appointment_popout_dialog h2 {
-    margin: 2px 84px 16px 0;
-    font-size: 19px;
-  }
-
-  .appointment_popout_close {
-    top: 16px;
-    right: 16px;
-  }
 }
