@@ -23,6 +23,11 @@ const dayNames = [
   "sunday",
 ];
 
+function preventCaching(_req, res, next) {
+  res.set("Cache-Control", "no-store");
+  next();
+}
+
 function validateInfo(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return "info data is required";
@@ -104,7 +109,7 @@ function readInfoRequest(req) {
   return data;
 }
 
-router.get("/", browseLimiter, async (req, res, next) => {
+router.get("/", preventCaching, browseLimiter, async (req, res, next) => {
   try {
     res.json(await Info.find().sort({ _id: 1 }));
   } catch (error) {
@@ -112,7 +117,7 @@ router.get("/", browseLimiter, async (req, res, next) => {
   }
 });
 
-router.get("/current", browseLimiter, async (req, res, next) => {
+router.get("/current", preventCaching, browseLimiter, async (req, res, next) => {
   try {
     const info = await Info.findOne();
     if (!info) return res.status(404).json({ message: "info not found" });

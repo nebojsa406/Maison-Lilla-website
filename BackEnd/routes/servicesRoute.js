@@ -14,7 +14,12 @@ const {
   requireAdmin,
 } = require("../middleware/auth");
 
-router.get("/", browseLimiter, async (req, res, next) => {
+function preventCaching(_req, res, next) {
+  res.set("Cache-Control", "no-store");
+  next();
+}
+
+router.get("/", preventCaching, browseLimiter, async (req, res, next) => {
   try {
     res.json(await Service.find());
   } catch (error) {
@@ -22,7 +27,7 @@ router.get("/", browseLimiter, async (req, res, next) => {
   }
 });
 
-router.get("/:id", browseLimiter, async (req, res, next) => {
+router.get("/:id", preventCaching, browseLimiter, async (req, res, next) => {
   try {
     const service = await Service.findById(req.params.id);
     if (!service) return res.status(404).json({ message: "service not found" });

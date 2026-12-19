@@ -1,37 +1,16 @@
 import styles from "./BookingPage.module.css";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { AppointmentSearch } from "./AppointmentSearch.jsx";
-import { ResultsTemplate } from "./ResultsTemplate.jsx";
+import { AppointmentSearch } from "./components/AppointmentSearch.jsx";
+import { ResultsTemplate } from "./components/ResultsTemplate.jsx";
 import {
   getTakenTimes,
   postAppointment,
   getByPhone,
 } from "../../api/appointments.js";
+import {useDataStore} from "../../store/useDataStore.js";
 import { getServices } from "../../api/services.js";
 
-const TIME_SLOTS = [
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
-  "18:00",
-  "18:30",
-  "19:00",
-  "19:30",
-];
 
 function getLocalDateString(date = new Date()) {
   const year = date.getFullYear();
@@ -46,6 +25,38 @@ function getTimeInMinutes(time) {
 }
 
 export default function BookingPage() {
+  const workTimeInfo = useDataStore((state) => state.info.workTime);
+  function dynamicTimeSlotFormater() {
+    //1. parse day in week from date input field
+    //2. compare that day in week string with what ur iterating string
+    //3. if match is found see if its working or not working.
+    //4. if its working day then display generate strings array for working times gap 30min
+
+    return ["pusi", "kurac"];
+  }
+  console.log("info: ",workTimeInfo);
+  const [timeSlotss, setTimeSlotss] = useState(!workTimeInfo ? [
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+    "12:00",
+    "12:30",
+    "13:00",
+    "13:30",
+    "14:00",
+    "14:30",
+    "15:00",
+    "15:30",
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30",
+    "18:00",
+    "18:30",
+    "19:00",
+    "19:30",
+  ] : dynamicTimeSlotFormater());
   const dateToday = getLocalDateString();
   const currentTimeInMinutes = getTimeInMinutes(
     `${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`,
@@ -136,7 +147,7 @@ export default function BookingPage() {
     };
   }, [selectedDate]);
 
-  const timeSlots = TIME_SLOTS.map((time) => {
+  const timeSlots = timeSlotss.map((time) => {
     const timeSlot = getTimeInMinutes(time);
 
     for (const takenTime of takenTimes) {

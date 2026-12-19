@@ -18,6 +18,11 @@ const {
   removeImage,
 } = require("../controllers/locationController");
 
+function preventCaching(_req, res, next) {
+  res.set("Cache-Control", "no-store");
+  next();
+}
+
 // Accept main images, gallery images, and section images
 const locationUploads = upload.fields([
   { name: "mainImage", maxCount: 1 },
@@ -45,9 +50,9 @@ router.post(
   createLocation,
 );
 
-router.get("/", browseLimiter, getLocations);
+router.get("/", preventCaching, browseLimiter, getLocations);
 
-router.get("/:id", browseLimiter, getLocationById);
+router.get("/:id", preventCaching, browseLimiter, getLocationById);
 
 router.put(
   "/:id",

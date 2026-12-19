@@ -1,4 +1,4 @@
-import AppointmentCard from "../admin_page/components/appointments_editor/AppointmentCard.jsx";
+import AppointmentCard from "../../admin_page/components/appointments_editor/AppointmentCard.jsx";
 import styles from "./ResultsTemplate.module.css";
 
 export function ResultsTemplate({ appointments = [], onClose }) {
