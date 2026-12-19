@@ -17,7 +17,7 @@ export default function InfoEditorForm({
         <p>ADMINISTRATION</p>
         <h1>Edit information</h1>
         <span>
-          Manage your contact details, social links, and opening hours.
+          Manage your contact details, social links, and weekly opening hours.
         </span>
       </header>
 

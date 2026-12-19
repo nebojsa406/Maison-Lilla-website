@@ -63,6 +63,17 @@ const workTimeEntrySchema = new mongoose.Schema(
   { _id: false, strict: "throw" },
 );
 
+const presetSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    weekdayOpen: { type: String, required: true },
+    weekdayClose: { type: String, required: true },
+    weekendOpen: { type: String, required: true },
+    weekendClose: { type: String, required: true },
+  },
+  { _id: false, strict: "throw" },
+);
+
 const infoSchema = new mongoose.Schema(
   {
     contact: {
@@ -85,6 +96,17 @@ const infoSchema = new mongoose.Schema(
       postal: { type: String, required: true },
     },
     workTime: { type: [workTimeEntrySchema], default: () => worktimeExample2 },
+    presets: { type: [presetSchema], default: () => [] },
+    preset: {
+      type: presetSchema,
+      default: () => ({
+        name: "Standard",
+        weekdayOpen: "10:00",
+        weekdayClose: "22:00",
+        weekendOpen: "10:00",
+        weekendClose: "22:00",
+      }),
+    },
     extra: { type: String, default: "" },
   },
   { versionKey: false },

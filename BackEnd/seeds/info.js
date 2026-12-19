@@ -23,5 +23,21 @@ module.exports = {
     { date: "2027-01-02", start: "10:00", end: "22:00" },
     { date: "2027-01-03", start: "10:00", end: "22:00" },
   ],
+  presets: [
+    {
+      name: "Standard",
+      weekdayOpen: "10:00",
+      weekdayClose: "22:00",
+      weekendOpen: "10:00",
+      weekendClose: "22:00",
+    },
+  ],
+  preset: {
+    name: "Standard",
+    weekdayOpen: "10:00",
+    weekdayClose: "22:00",
+    weekendOpen: "10:00",
+    weekendClose: "22:00",
+  },
   extra: "Mock business information. Update these details in the admin info editor.",
 };

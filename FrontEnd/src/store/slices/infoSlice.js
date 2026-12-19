@@ -8,6 +8,16 @@ function normalizeDate(date) {
   return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
 }
 
+function createEmptyPreset() {
+  return {
+    name: "Standard",
+    weekdayOpen: "10:00",
+    weekdayClose: "22:00",
+    weekendOpen: "10:00",
+    weekendClose: "22:00",
+  };
+}
+
 function createEmptyInfo() {
   return {
     contact: {
@@ -26,17 +36,35 @@ function createEmptyInfo() {
     },
     location: { street: "", city: "", postal: "" },
     workTime: [],
+    preset: createEmptyPreset(),
+    presets: [createEmptyPreset()],
     extra: "",
   };
 }
 
 function mergeInfo(info) {
   const emptyInfo = createEmptyInfo();
+  const legacyPreset = { ...emptyInfo.preset, ...info.preset };
+  const storedPresets =
+    Array.isArray(info.presets) && info.presets.length > 0
+      ? info.presets.map((preset) => ({ ...emptyInfo.preset, ...preset }))
+      : [legacyPreset];
+  const preset =
+    storedPresets.find((storedPreset) => storedPreset.name === legacyPreset.name) ||
+    legacyPreset;
+  const presets = storedPresets.some(
+    (storedPreset) => storedPreset.name === preset.name,
+  )
+    ? storedPresets
+    : [preset, ...storedPresets];
+
   return {
     ...emptyInfo,
     ...info,
     contact: { ...emptyInfo.contact, ...info.contact },
     location: { ...emptyInfo.location, ...info.location },
+    preset,
+    presets,
     workTime: Array.isArray(info.workTime)
       ? info.workTime.map((entry) => ({
           date: normalizeDate(entry.date),

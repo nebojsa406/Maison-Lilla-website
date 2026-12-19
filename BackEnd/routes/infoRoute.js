@@ -9,6 +9,13 @@ const {
 } = require("../middleware/auth");
 
 const workTimeFields = ["date", "start", "end"];
+const presetFields = [
+  "name",
+  "weekdayOpen",
+  "weekdayClose",
+  "weekendOpen",
+  "weekendClose",
+];
 const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 function preventCaching(_req, res, next) {
@@ -83,6 +90,78 @@ function validateWorkTime(workTime) {
   return null;
 }
 
+function validatePreset(preset) {
+  if (!preset || typeof preset !== "object" || Array.isArray(preset)) {
+    return "preset must be an object";
+  }
+
+  const fields = Object.keys(preset);
+  if (
+    fields.length !== presetFields.length ||
+    fields.some((field) => !presetFields.includes(field))
+  ) {
+    return "preset must contain name, weekdayOpen, weekdayClose, weekendOpen, and weekendClose";
+  }
+
+  if (typeof preset.name !== "string" || preset.name.trim() === "") {
+    return "preset.name must be a non-empty string";
+  }
+
+  for (const [openField, closeField, label] of [
+    ["weekdayOpen", "weekdayClose", "weekday"],
+    ["weekendOpen", "weekendClose", "weekend"],
+  ]) {
+    const open = preset[openField];
+    const close = preset[closeField];
+    if (
+      typeof open !== "string" ||
+      !timePattern.test(open) ||
+      typeof close !== "string" ||
+      !timePattern.test(close)
+    ) {
+      return `preset ${label} opening and closing times must be valid 24-hour times`;
+    }
+    if (timeInMinutes(close) <= timeInMinutes(open)) {
+      return `preset.${closeField} must be after ${openField}`;
+    }
+  }
+
+  return null;
+}
+
+function validatePresets(presets, selectedPreset) {
+  if (!Array.isArray(presets) || presets.length === 0) {
+    return "presets must be a non-empty array";
+  }
+
+  const names = new Set();
+  for (const [index, preset] of presets.entries()) {
+    const presetError = validatePreset(preset);
+    if (presetError) return `presets[${index}]: ${presetError}`;
+
+    const normalizedName = preset.name.trim().toLocaleLowerCase();
+    if (names.has(normalizedName)) {
+      return "preset names must be unique";
+    }
+    names.add(normalizedName);
+  }
+
+  if (
+    !selectedPreset ||
+    !presets.some((preset) =>
+      presetFields.every((field) =>
+        field === "name"
+          ? preset[field].trim() === selectedPreset[field].trim()
+          : preset[field] === selectedPreset[field],
+      ),
+    )
+  ) {
+    return "preset must match one of presets";
+  }
+
+  return null;
+}
+
 function validateInfo(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return "info data is required";
@@ -117,6 +196,16 @@ function validateInfo(body) {
     if (workTimeError) return workTimeError;
   }
 
+  if (body.preset !== undefined) {
+    const presetError = validatePreset(body.preset);
+    if (presetError) return presetError;
+  }
+
+  if (body.presets !== undefined) {
+    const presetsError = validatePresets(body.presets, body.preset);
+    if (presetsError) return presetsError;
+  }
+
   return null;
 }
 
@@ -128,6 +217,18 @@ function cleanUpdates(body) {
     updates.workTime = body.workTime.map((entry) => ({
       ...entry,
       date: normalizeDate(entry.date),
+    }));
+  }
+  if (body.preset !== undefined) {
+    updates.preset = {
+      ...body.preset,
+      name: body.preset.name.trim(),
+    };
+  }
+  if (body.presets !== undefined) {
+    updates.presets = body.presets.map((preset) => ({
+      ...preset,
+      name: preset.name.trim(),
     }));
   }
   if (body.extra !== undefined) updates.extra = body.extra;
