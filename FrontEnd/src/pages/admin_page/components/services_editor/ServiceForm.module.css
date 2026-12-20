@@ -69,6 +69,7 @@
 }
 
 .main_image {
+  position: relative;
   height: 190px;
   overflow: hidden;
   border: 1px solid #e4e1dc;
@@ -81,7 +82,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(100%);
 }
 
 .image_placeholder {
@@ -93,30 +93,51 @@
   font-size: 13px;
 }
 
-.image_controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  align-items: center;
-  gap: 10px;
-}
-
-.file_name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  color: #777;
+.main_image_upload {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(41, 41, 41, 0.84);
+  color: #fff;
   font-size: 13px;
-}
-
-.text_button {
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: #8d3933;
-  font: inherit;
-  font-size: 13px;
-  text-decoration: underline;
+  font-weight: 600;
   cursor: pointer;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.image_remove {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(41, 41, 41, 0.84);
+  color: #fff;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.image_remove:hover,
+.image_remove:focus-visible {
+  background: #8d3933;
+}
+
+.image_remove:focus-visible,
+.main_image_upload:focus-within,
+.gallery_add:focus-within {
+  outline: 2px solid #77736c;
+  outline-offset: 2px;
 }
 
 .field_grid {
@@ -199,8 +220,7 @@
   object-fit: cover;
 }
 
-.gallery_item button,
-.new_file button {
+.gallery_item button {
   display: grid;
   width: 26px;
   height: 26px;
@@ -219,22 +239,29 @@
   right: 5px;
 }
 
-.new_file {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid #dedbd5;
+.gallery_add {
+  display: grid;
+  aspect-ratio: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  border: 1px dashed #c9c6c0;
   border-radius: 7px;
-  background: #fff;
-  color: #55524c;
-  font-size: 12px;
+  background: #f7f6f3;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.new_file span {
-  overflow-wrap: anywhere;
+.gallery_add span:first-child {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.gallery_add:hover {
+  border-color: #aaa69e;
+  background: #f1efeb;
 }
 
 .no_images {
@@ -268,10 +295,6 @@
 
   .gallery_section {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .gallery_section > label {
-    justify-self: start;
   }
 
   .form_actions {

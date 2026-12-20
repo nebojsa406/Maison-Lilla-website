@@ -10,6 +10,7 @@ export default function InfoEditorForm({
   setInfoField,
   update,
   onSubmit,
+  onDraftChange,
 }) {
   return (
     <form className={styles.editor} onSubmit={onSubmit}>
@@ -26,7 +27,11 @@ export default function InfoEditorForm({
           <ContactInfoSection info={info} update={update} />
           <SocialMediaSection info={info} update={update} />
         </div>
-        <OpeningHoursSection info={info} setInfoField={setInfoField} />
+        <OpeningHoursSection
+          info={info}
+          setInfoField={setInfoField}
+          onDraftChange={onDraftChange}
+        />
         <AdditionalInfoSection info={info} update={update} />
         <button
           type="submit"

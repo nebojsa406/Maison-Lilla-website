@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useBlocker } from "react-router-dom";
 import { useDataStore } from "../../store/useDataStore.js";
 import styles from "./AdminPage.module.css";
 
@@ -12,6 +13,10 @@ import AppointmentEditor from "./components/appointments_editor/AppointmentEdito
 
 export default function AdminPage() {
   const [activeEdit, setActiveEdit] = useState(null);
+  const [unsavedEditor, setUnsavedEditor] = useState({ dirty: false });
+  const [pendingEdit, setPendingEdit] = useState(null);
+  const [savingBeforeLeave, setSavingBeforeLeave] = useState(false);
+  const blocker = useBlocker(unsavedEditor.dirty);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const authUser = useDataStore((state) => state.authUser);
@@ -22,11 +27,83 @@ export default function AdminPage() {
   const refreshSession = useDataStore((state) => state.refreshSession);
   const logoutUser = useDataStore((state) => state.logoutUser);
 
+  const reportUnsavedChanges = useCallback((editorState) => {
+    setUnsavedEditor(editorState);
+  }, []);
+
   useEffect(() => {
     refreshSession().catch((error) => {
       toast.error(error.message || "Failed to restore administrator session");
     });
   }, [refreshSession]);
+
+  useEffect(() => {
+    if (!unsavedEditor.dirty) return undefined;
+    const warnBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+  }, [unsavedEditor.dirty]);
+
+  function selectEditor(name) {
+    const nextEdit = activeEdit === name ? null : name;
+    if (nextEdit === activeEdit) return;
+    if (unsavedEditor.dirty) {
+      setPendingEdit({ nextEdit });
+      return;
+    }
+    setActiveEdit(nextEdit);
+  }
+
+  function requestLogout() {
+    if (unsavedEditor.dirty) {
+      setPendingEdit({ nextEdit: activeEdit, logout: true });
+      return;
+    }
+    logoutUser().catch((error) => toast.error(error.message));
+  }
+
+  async function saveAndLeaveEditor() {
+    if (!unsavedEditor.saveChanges || savingBeforeLeave) return;
+    setSavingBeforeLeave(true);
+    try {
+      const saved = await unsavedEditor.saveChanges();
+      if (!saved) return;
+      if (blocker.state === "blocked") {
+        blocker.proceed();
+      } else if (pendingEdit.logout) {
+        await logoutUser();
+      } else {
+        setActiveEdit(pendingEdit.nextEdit);
+      }
+      setPendingEdit(null);
+      setUnsavedEditor({ dirty: false });
+    } catch (error) {
+      toast.error(error.message || "Failed to leave the editor");
+    } finally {
+      setSavingBeforeLeave(false);
+    }
+  }
+
+  function leaveEditorWithoutSaving() {
+    unsavedEditor.discardChanges?.();
+    if (blocker.state === "blocked") {
+      blocker.proceed();
+    } else if (pendingEdit.logout) {
+      logoutUser().catch((error) => toast.error(error.message));
+    } else {
+      setActiveEdit(pendingEdit.nextEdit);
+    }
+    setPendingEdit(null);
+    setUnsavedEditor({ dirty: false });
+  }
+
+  function stayInEditor() {
+    if (blocker.state === "blocked") blocker.reset();
+    setPendingEdit(null);
+  }
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -94,21 +171,84 @@ export default function AdminPage() {
       <button
         type="button"
         className={styles.sign_out}
-        onClick={() => logoutUser().catch((error) => toast.error(error.message))}
+        onClick={requestLogout}
       >
         Sign out
       </button>
       <div className={styles.buttons_container}>
-        <Button1 name="location" setActive={setActiveEdit} />
-        <Button1 name="info" setActive={setActiveEdit} />
-        <Button1 name="services" setActive={setActiveEdit} />
-        <Button1 name="appointments" setActive={setActiveEdit} />
+        <Button1
+          name="location"
+          onSelect={selectEditor}
+          active={activeEdit === "location"}
+        />
+        <Button1
+          name="info"
+          onSelect={selectEditor}
+          active={activeEdit === "info"}
+        />
+        <Button1
+          name="services"
+          onSelect={selectEditor}
+          active={activeEdit === "services"}
+        />
+        <Button1
+          name="appointments"
+          onSelect={selectEditor}
+          active={activeEdit === "appointments"}
+        />
       </div>
 
-      {activeEdit === "info" ? <InfoEditor /> : null}
-      {activeEdit === "location" ? <LocationEditor /> : null}
-      {activeEdit === "services" ? <ServicesEditor /> : null}
+      {activeEdit === "info" ? (
+        <InfoEditor onUnsavedChangesChange={reportUnsavedChanges} />
+      ) : null}
+      {activeEdit === "location" ? (
+        <LocationEditor
+          onUnsavedChangesChange={reportUnsavedChanges}
+        />
+      ) : null}
+      {activeEdit === "services" ? (
+        <ServicesEditor
+          onUnsavedChangesChange={reportUnsavedChanges}
+        />
+      ) : null}
       {activeEdit === "appointments" ? <AppointmentEditor /> : null}
+
+      {(pendingEdit !== null || blocker.state === "blocked") && (
+        <div className={styles.leave_dialog_backdrop}>
+          <section
+            className={styles.leave_dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="leave-editor-title"
+          >
+            <h2 id="leave-editor-title">Save your changes?</h2>
+            <p>You have unsaved changes in this editor.</p>
+            <div className={styles.leave_dialog_actions}>
+              <button
+                type="button"
+                onClick={saveAndLeaveEditor}
+                disabled={savingBeforeLeave || !unsavedEditor.saveChanges}
+              >
+                {savingBeforeLeave ? "Saving..." : "Save and leave"}
+              </button>
+              <button
+                type="button"
+                onClick={leaveEditorWithoutSaving}
+                disabled={savingBeforeLeave}
+              >
+                Leave without saving
+              </button>
+              <button
+                type="button"
+                onClick={stayInEditor}
+                disabled={savingBeforeLeave}
+              >
+                Stay here
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

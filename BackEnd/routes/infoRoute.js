@@ -16,7 +16,7 @@ const presetFields = [
   "weekendOpen",
   "weekendClose",
 ];
-const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const timePattern = /^(?:[01]\d|2[0-3]):00$/;
 
 function preventCaching(_req, res, next) {
   res.set("Cache-Control", "no-store");
@@ -80,7 +80,7 @@ function validateWorkTime(workTime) {
       typeof end !== "string" ||
       !timePattern.test(end)
     ) {
-      return `workTime[${index}] has an invalid date or time`;
+      return `workTime[${index}] has an invalid date or time; times must be whole-hour 24-hour times`;
     }
     if (timeInMinutes(end) <= timeInMinutes(start)) {
       return `workTime[${index}].end must be after start`;
@@ -119,7 +119,7 @@ function validatePreset(preset) {
       typeof close !== "string" ||
       !timePattern.test(close)
     ) {
-      return `preset ${label} opening and closing times must be valid 24-hour times`;
+      return `preset ${label} opening and closing times must be whole-hour 24-hour times`;
     }
     if (timeInMinutes(close) <= timeInMinutes(open)) {
       return `preset.${closeField} must be after ${openField}`;

@@ -168,7 +168,7 @@ export default function AppointmentEditor() {
       <div className={styles.admin_panel_content}>
         <div className={styles.apc_controls_row}>
           <div className={styles.panel_heading}>
-            <h2>manage appointments</h2>
+            <h2>Manage appointments</h2>
           </div>
           <div className={styles.apc_buttons_div}>
             <button

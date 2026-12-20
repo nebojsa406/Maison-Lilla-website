@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useDataStore } from "../../../../store/useDataStore.js";
 import AddService from "./AddService.jsx";
@@ -8,7 +8,7 @@ import styles from "./ServicesEditor.module.css";
 
 const actions = ["add", "edit", "delete"];
 
-export default function ServicesEditor() {
+export default function ServicesEditor({ onUnsavedChangesChange }) {
   const authUser = useDataStore((state) => state.authUser);
   const authReady = useDataStore((state) => state.authReady);
   const authLoading = useDataStore((state) => state.authLoading);
@@ -26,8 +26,29 @@ export default function ServicesEditor() {
   const setSelectedService = useDataStore((state) => state.setSelectedService);
 
   const [activeAction, setActiveAction] = useState("edit");
+  const serviceFormChanges = useRef({ dirty: false });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const reportServiceFormChanges = useCallback((changeState) => {
+    serviceFormChanges.current = changeState;
+    onUnsavedChangesChange?.(changeState);
+  }, [onUnsavedChangesChange]);
+
+  async function confirmServiceFormNavigation() {
+    const changeState = serviceFormChanges.current;
+    if (!changeState.dirty) return true;
+
+    const shouldSave = window.confirm(
+      "Save changes before leaving this service? Choose OK to save, or Cancel to discard.",
+    );
+    if (shouldSave && !(await changeState.saveChanges?.())) return false;
+    if (!shouldSave) {
+      serviceFormChanges.current = { dirty: false };
+      onUnsavedChangesChange?.({ dirty: false });
+    }
+    return true;
+  }
 
   useEffect(() => {
     refreshSession().catch((error) => toast.error(error.message));
@@ -54,18 +75,21 @@ export default function ServicesEditor() {
     }
   }
 
-  async function handleCreate(service, files) {
+  const handleCreate = useCallback(async (service, files) => {
     try {
       const created = await createService(service, files);
       setSelectedService(created);
+      reportServiceFormChanges({ dirty: false });
       setActiveAction("edit");
       toast.success("Service created");
+      return created;
     } catch (error) {
       toast.error(error.message || "Failed to create service");
+      return false;
     }
-  }
+  }, [createService, reportServiceFormChanges, setSelectedService]);
 
-  async function handleUpdate(service, files) {
+  const handleUpdate = useCallback(async (service, files) => {
     try {
       const updated = await updateService(
         selectedService._id,
@@ -74,10 +98,12 @@ export default function ServicesEditor() {
       );
       setSelectedService(updated);
       toast.success("Service updated");
+      return updated;
     } catch (error) {
       toast.error(error.message || "Failed to update service");
+      return false;
     }
-  }
+  }, [selectedService, setSelectedService, updateService]);
 
   async function handleDelete() {
     try {
@@ -145,13 +171,6 @@ export default function ServicesEditor() {
         <p>ADMINISTRATION</p>
         <h1>Manage services</h1>
         <span>Add, edit, or remove services and their images.</span>
-        <button
-          type="button"
-          className={styles.sign_out}
-          onClick={() => logoutUser().catch((error) => toast.error(error.message))}
-        >
-          Sign out
-        </button>
       </header>
 
       <div className={styles.workspace}>
@@ -175,7 +194,8 @@ export default function ServicesEditor() {
                       ? styles.service_card_selected
                       : ""
                   }`}
-                  onClick={() => {
+                  onClick={async () => {
+                    if (!(await confirmServiceFormNavigation())) return;
                     setSelectedService(service);
                     setActiveAction("edit");
                   }}
@@ -206,7 +226,12 @@ export default function ServicesEditor() {
                   activeAction === action ? styles.action_tab_active : ""
                 }`}
                 key={action}
-                onClick={() => setActiveAction(action)}
+                onClick={async () => {
+                  if (action === activeAction) return;
+                  if (await confirmServiceFormNavigation()) {
+                    setActiveAction(action);
+                  }
+                }}
               >
                 {action}
               </button>
@@ -217,7 +242,12 @@ export default function ServicesEditor() {
             <AddService
               onCreate={handleCreate}
               saving={servicesLoading}
-              onCancel={() => setActiveAction("edit")}
+              onCancel={async () => {
+                if (await confirmServiceFormNavigation()) {
+                  setActiveAction("edit");
+                }
+              }}
+              onUnsavedChangesChange={reportServiceFormChanges}
             />
           ) : null}
           {activeAction === "edit" ? (
@@ -227,6 +257,7 @@ export default function ServicesEditor() {
                 service={selectedService}
                 onUpdate={handleUpdate}
                 saving={servicesLoading}
+                onUnsavedChangesChange={reportServiceFormChanges}
               />
             ) : (
               <p className={styles.empty_selection}>Select a service to edit.</p>

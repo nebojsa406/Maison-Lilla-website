@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import styles from "./LocationEditor.module.css";
 import { useDataStore } from "../../../../store/useDataStore";
+import { useImagePreviewUrls } from "../../../../components/general/functions/useImagePreviewUrls.js";
 
 const emptyLocation = {
   title: "",
@@ -41,7 +42,7 @@ function getSectionMainImage(section) {
   return section?.mainImageUrl || "";
 }
 
-export default function LocationEditor() {
+export default function LocationEditor({ onUnsavedChangesChange }) {
   const {
     authUser,
     authReady,
@@ -63,6 +64,7 @@ export default function LocationEditor() {
   } = useDataStore();
 
   const [draft, setDraft] = useState(cloneLocation(emptyLocation));
+  const [savedDraft, setSavedDraft] = useState(() => cloneLocation(emptyLocation));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [selectedSectionIndex, setSelectedSectionIndex] = useState(null);
@@ -70,8 +72,21 @@ export default function LocationEditor() {
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [sectionMainFiles, setSectionMainFiles] = useState({});
   const [sectionGalleryFiles, setSectionGalleryFiles] = useState({});
-  const mainImageInput = useRef(null);
-  const galleryInput = useRef(null);
+  const previewFiles = useMemo(
+    () => ({
+      main: mainImageFile,
+      gallery: galleryFiles,
+      sectionMain: sectionMainFiles,
+      sectionGallery: sectionGalleryFiles,
+    }),
+    [
+      galleryFiles,
+      mainImageFile,
+      sectionGalleryFiles,
+      sectionMainFiles,
+    ],
+  );
+  const imagePreviews = useImagePreviewUrls(previewFiles);
 
   useEffect(() => {
     refreshSession().catch((error) => {
@@ -102,7 +117,9 @@ export default function LocationEditor() {
   ]);
 
   useEffect(() => {
-    setDraft(cloneLocation(selectedLocation));
+    const nextDraft = cloneLocation(selectedLocation);
+    setDraft(nextDraft);
+    setSavedDraft(nextDraft);
   }, [selectedLocation]);
 
   const updateField = (field, value) => {
@@ -127,7 +144,7 @@ export default function LocationEditor() {
     }));
   };
 
-  const saveLocation = async () => {
+  const saveLocation = useCallback(async () => {
     try {
       const files = {
         mainImage: mainImageFile || undefined,
@@ -140,16 +157,58 @@ export default function LocationEditor() {
         ? await updateLocation(draft._id, draft, files)
         : await createLocation(draft, files);
 
+      setSavedDraft(cloneLocation(saved));
       setSelectedLocation(saved);
       setMainImageFile(null);
       setGalleryFiles([]);
       setSectionMainFiles({});
       setSectionGalleryFiles({});
       toast.success(draft._id ? "Location updated" : "Location created");
+      return true;
     } catch (error) {
       toast.error(error.message);
+      return false;
     }
-  };
+  }, [
+    createLocation,
+    draft,
+    galleryFiles,
+    mainImageFile,
+    sectionGalleryFiles,
+    sectionMainFiles,
+    setSelectedLocation,
+    updateLocation,
+  ]);
+
+  const discardChanges = useCallback(() => {
+    setDraft(cloneLocation(savedDraft));
+    setMainImageFile(null);
+    setGalleryFiles([]);
+    setSectionMainFiles({});
+    setSectionGalleryFiles({});
+  }, [savedDraft]);
+
+  const isDirty =
+    JSON.stringify(draft) !== JSON.stringify(savedDraft) ||
+    Boolean(
+      mainImageFile ||
+        galleryFiles.length ||
+        Object.keys(sectionMainFiles).length ||
+        Object.keys(sectionGalleryFiles).length,
+    );
+
+  useEffect(() => {
+    onUnsavedChangesChange?.({
+      dirty: isDirty,
+      saveChanges: saveLocation,
+      discardChanges,
+    });
+  }, [
+    discardChanges,
+    isDirty,
+    onUnsavedChangesChange,
+    saveLocation,
+  ]);
 
   const addSection = () => {
     setDraft((current) => ({
@@ -196,21 +255,46 @@ export default function LocationEditor() {
 
   const selectMainImage = (event) => {
     setMainImageFile(event.target.files?.[0] || null);
+    event.target.value = "";
   };
 
   const selectGalleryFiles = (event) => {
-    setGalleryFiles(Array.from(event.target.files || []));
+    setGalleryFiles((current) => [
+      ...current,
+      ...Array.from(event.target.files || []),
+    ]);
+    event.target.value = "";
+  };
+
+  const removeGalleryFile = (index) => {
+    setGalleryFiles((current) =>
+      current.filter((_file, fileIndex) => fileIndex !== index),
+    );
   };
 
   const selectSectionMainImage = (index, event) => {
     const file = event.target.files?.[0] || null;
     setSectionMainFiles((current) => ({ ...current, [index]: file }));
+    event.target.value = "";
   };
 
   const selectSectionGalleryFiles = (index, event) => {
     setSectionGalleryFiles((current) => ({
       ...current,
-      [index]: Array.from(event.target.files || []),
+      [index]: [
+        ...(current[index] || []),
+        ...Array.from(event.target.files || []),
+      ],
+    }));
+    event.target.value = "";
+  };
+
+  const removeSectionGalleryFile = (sectionIndex, fileIndex) => {
+    setSectionGalleryFiles((current) => ({
+      ...current,
+      [sectionIndex]: (current[sectionIndex] || []).filter(
+        (_file, index) => index !== fileIndex,
+      ),
     }));
   };
 
@@ -295,36 +379,26 @@ export default function LocationEditor() {
     );
   }
 
-  const mainImageUrl = mainImageFile
-    ? URL.createObjectURL(mainImageFile)
-    : getMainImage(draft);
+  const mainImageUrl = imagePreviews.main || getMainImage(draft);
 
   return (
     <div className={styles.editor}>
-      <h1>EDIT LOCATION</h1>
-      <button
-        type="button"
-        className={styles.btn}
-        onClick={() => logoutUser().catch((error) => toast.error(error.message))}
-      >
-        Sign out
-      </button>
-
+      <h1>Manage location</h1>
       {locationsLoading && <p>Loading locations...</p>}
       {locationsError && <p>{locationsError}</p>}
 
       <div className={styles.info_container}>
-        <h2>Main Location Info</h2>
+        <h2>Main location</h2>
         <MainInfoEdit
           draft={draft}
           updateField={updateField}
           updateLocationField={updateLocationField}
           saveLocation={saveLocation}
           mainImageUrl={mainImageUrl}
-          mainImageInput={mainImageInput}
-          galleryInput={galleryInput}
+          galleryPreviewUrls={imagePreviews.gallery}
           selectMainImage={selectMainImage}
           selectGalleryFiles={selectGalleryFiles}
+          removeGalleryFile={removeGalleryFile}
           galleryFiles={galleryFiles}
           removeImage={removeImage}
           clearMainImage={clearMainImage}
@@ -332,7 +406,7 @@ export default function LocationEditor() {
           locationsLoading={locationsLoading}
         />
 
-        <h2>Sections Info</h2>
+        <h2>Location sections</h2>
         {selectedSectionIndex === null ? (
           <>
             <div className={styles.section_selector}>
@@ -343,10 +417,14 @@ export default function LocationEditor() {
                   className={styles.section_btn}
                   onClick={() => setSelectedSectionIndex(index)}
                 >
-                  {getSectionMainImage(section) ? (
+                  {imagePreviews.sectionMain?.[index] ||
+                  getSectionMainImage(section) ? (
                     <img
                       className={styles.img}
-                      src={getSectionMainImage(section)}
+                      src={
+                        imagePreviews.sectionMain?.[index] ||
+                        getSectionMainImage(section)
+                      }
                       alt={section.title || "Section"}
                     />
                   ) : (
@@ -370,8 +448,10 @@ export default function LocationEditor() {
             saveLocation={saveLocation}
             selectSectionMainImage={selectSectionMainImage}
             selectSectionGalleryFiles={selectSectionGalleryFiles}
-            sectionMainFiles={sectionMainFiles}
+            sectionMainPreviewUrls={imagePreviews.sectionMain || {}}
             sectionGalleryFiles={sectionGalleryFiles}
+            sectionGalleryPreviewUrls={imagePreviews.sectionGallery || {}}
+            removeSectionGalleryFile={removeSectionGalleryFile}
             removeImage={removeImage}
             clearSectionMainImage={clearSectionMainImage}
             locationsLoading={locationsLoading}
@@ -380,9 +460,22 @@ export default function LocationEditor() {
         )}
       </div>
 
-      <div className={styles.showcase_container}>
-        <h4>Services Showcase</h4>
-      </div>
+    </div>
+  );
+}
+
+function ImageTile({ src, alt, onRemove, removeLabel }) {
+  return (
+    <div className={styles.image_tile}>
+      <img className={styles.img} src={src} alt={alt} />
+      <button
+        type="button"
+        className={styles.image_remove}
+        aria-label={removeLabel}
+        onClick={onRemove}
+      >
+        ×
+      </button>
     </div>
   );
 }
@@ -393,10 +486,10 @@ function MainInfoEdit({
   updateLocationField,
   saveLocation,
   mainImageUrl,
-  mainImageInput,
-  galleryInput,
+  galleryPreviewUrls,
   selectMainImage,
   selectGalleryFiles,
+  removeGalleryFile,
   galleryFiles,
   removeImage,
   clearMainImage,
@@ -416,127 +509,136 @@ function MainInfoEdit({
           ) : (
             <div className={styles.image_placeholder}>No main image</div>
           )}
+          <label className={styles.main_img_upload}>
+            {mainImageUrl ? "Change image" : "Add main image"}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={selectMainImage}
+            />
+          </label>
+          {hasMainImage && (
+            <button
+              type="button"
+              className={styles.image_remove}
+              aria-label="Remove main location image"
+              onClick={clearMainImage}
+            >
+              ×
+            </button>
+          )}
         </div>
 
         <div className={styles.sub_imgs_container}>
           {(draft.images || []).map((image, index) => (
-            <button
-              type="button"
+            <ImageTile
               key={image.publicId || `${image.url}-${index}`}
-              className={styles.sub_img}
-              onClick={() =>
+              src={image.url}
+              alt={`Location gallery ${index + 1}`}
+              onRemove={() =>
                 image.publicId &&
                 removeImage("images", image.publicId)
               }
-              title="Remove image"
-            >
-              <img className={styles.img} src={image.url} alt="Location" />
-            </button>
+              removeLabel={`Remove location image ${index + 1}`}
+            />
           ))}
-          <button
-            type="button"
-            className={styles.sub_img_add}
-            onClick={() => galleryInput.current?.click()}
-          >
-            +
-          </button>
+          {galleryFiles.map((file, index) => (
+            <ImageTile
+              key={`${file.name}-${file.lastModified}-${index}`}
+              src={galleryPreviewUrls?.[index]}
+              alt={`New location gallery image ${index + 1}`}
+              onRemove={() => removeGalleryFile(index)}
+              removeLabel={`Remove new location image ${file.name}`}
+            />
+          ))}
+          <label className={styles.sub_img_add}>
+            <span>+</span>
+            <span>Add images</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={selectGalleryFiles}
+            />
+          </label>
         </div>
       </div>
 
-      <input
-        ref={mainImageInput}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={selectMainImage}
-      />
-      <input
-        ref={galleryInput}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={selectGalleryFiles}
-      />
-      <button
-        type="button"
-        className={styles.btn}
-        onClick={() => mainImageInput.current?.click()}
-      >
-        Choose main image
-      </button>
-      {hasMainImage && (
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={clearMainImage}
-        >
-          Remove main image
-        </button>
-      )}
-      {galleryFiles.length > 0 && (
-        <p>{galleryFiles.length} gallery image(s) ready to upload</p>
-      )}
-
       <div className={styles.main_txt_info_container}>
         <div className={styles.short_info_container}>
-          <p>Title</p>
-          <input
-            className={styles.short_info}
-            value={draft.title || ""}
-            onChange={(event) => updateField("title", event.target.value)}
-          />
-          <p>Sub Title</p>
-          <input
-            className={styles.short_info}
-            value={draft.subTitle || ""}
-            onChange={(event) => updateField("subTitle", event.target.value)}
-          />
-          <p>Street</p>
-          <input
-            className={styles.short_info}
-            value={draft.location?.street || ""}
-            onChange={(event) =>
-              updateLocationField("street", event.target.value)
-            }
-          />
-          <p>City</p>
-          <input
-            className={styles.short_info}
-            value={draft.location?.city || ""}
-            onChange={(event) =>
-              updateLocationField("city", event.target.value)
-            }
-          />
-          <p>Postal Num.</p>
-          <input
-            className={styles.short_info}
-            value={draft.location?.postal || ""}
-            onChange={(event) =>
-              updateLocationField("postal", event.target.value)
-            }
-          />
+          <label>
+            Title
+            <input
+              className={styles.short_info}
+              value={draft.title || ""}
+              onChange={(event) => updateField("title", event.target.value)}
+            />
+          </label>
+          <label>
+            Subtitle
+            <input
+              className={styles.short_info}
+              value={draft.subTitle || ""}
+              onChange={(event) => updateField("subTitle", event.target.value)}
+            />
+          </label>
+          <label>
+            Street
+            <input
+              className={styles.short_info}
+              value={draft.location?.street || ""}
+              onChange={(event) =>
+                updateLocationField("street", event.target.value)
+              }
+            />
+          </label>
+          <label>
+            City
+            <input
+              className={styles.short_info}
+              value={draft.location?.city || ""}
+              onChange={(event) =>
+                updateLocationField("city", event.target.value)
+              }
+            />
+          </label>
+          <label>
+            Postal code
+            <input
+              className={styles.short_info}
+              value={draft.location?.postal || ""}
+              onChange={(event) =>
+                updateLocationField("postal", event.target.value)
+              }
+            />
+          </label>
         </div>
 
         <div className={styles.long_info_container}>
-          <p>Short Description</p>
-          <textarea
-            className={styles.long_info}
-            rows={4}
-            value={draft.shortDescription || ""}
-            onChange={(event) =>
-              updateField("shortDescription", event.target.value)
-            }
-          />
-          <p>Long Description</p>
-          <textarea
-            className={styles.long_info}
-            rows={8}
-            value={draft.longDescription || ""}
-            onChange={(event) =>
-              updateField("longDescription", event.target.value)
-            }
-          />
+          <label>
+            Short description
+            <textarea
+              className={styles.long_info}
+              rows={4}
+              value={draft.shortDescription || ""}
+              onChange={(event) =>
+                updateField("shortDescription", event.target.value)
+              }
+            />
+          </label>
+          <label>
+            Long description
+            <textarea
+              className={styles.long_info}
+              rows={8}
+              value={draft.longDescription || ""}
+              onChange={(event) =>
+                updateField("longDescription", event.target.value)
+              }
+            />
+          </label>
         </div>
       </div>
 
@@ -563,18 +665,22 @@ function SectionEdit({
   saveLocation,
   selectSectionMainImage,
   selectSectionGalleryFiles,
-  sectionMainFiles,
   sectionGalleryFiles,
   removeImage,
   clearSectionMainImage,
+  removeSectionGalleryFile,
+  sectionMainPreviewUrls,
+  sectionGalleryPreviewUrls,
   locationsLoading,
   isPersisted,
 }) {
   if (!section) return null;
 
-  const imageUrl = sectionMainFiles[sectionIndex]
-    ? URL.createObjectURL(sectionMainFiles[sectionIndex])
-    : getSectionMainImage(section);
+  const imageUrl =
+    sectionMainPreviewUrls?.[sectionIndex] || getSectionMainImage(section);
+  const pendingGalleryFiles = sectionGalleryFiles[sectionIndex] || [];
+  const pendingGalleryPreviewUrls =
+    sectionGalleryPreviewUrls?.[sectionIndex] || [];
 
   return (
     <div className={styles.section_info_container}>
@@ -585,25 +691,56 @@ function SectionEdit({
           ) : (
             <div className={styles.image_placeholder}>No section image</div>
           )}
+          <label className={styles.main_img_upload}>
+            {imageUrl ? "Change image" : "Add section image"}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(event) =>
+                selectSectionMainImage(sectionIndex, event)
+              }
+            />
+          </label>
+          {imageUrl && (
+            <button
+              type="button"
+              className={styles.image_remove}
+              aria-label="Remove section main image"
+              onClick={() => clearSectionMainImage(sectionIndex)}
+            >
+              ×
+            </button>
+          )}
         </div>
 
         <div className={styles.sub_imgs_container}>
           {(section.images || []).map((image, index) => (
-            <button
-              type="button"
+            <ImageTile
               key={image.publicId || `${image.url}-${index}`}
-              className={styles.sub_img}
-              onClick={() =>
+              src={image.url}
+              alt={`${section.title || "Section"} gallery ${index + 1}`}
+              onRemove={() =>
                 image.publicId &&
                 removeImage("sectionImages", image.publicId, sectionIndex)
               }
-              title="Remove section image"
-            >
-              <img className={styles.img} src={image.url} alt="Section" />
-            </button>
+              removeLabel={`Remove section image ${index + 1}`}
+            />
+          ))}
+          {pendingGalleryFiles.map((file, index) => (
+            <ImageTile
+              key={`${file.name}-${file.lastModified}-${index}`}
+              src={pendingGalleryPreviewUrls[index]}
+              alt={`New ${section.title || "section"} image ${index + 1}`}
+              onRemove={() =>
+                removeSectionGalleryFile(sectionIndex, index)
+              }
+              removeLabel={`Remove new section image ${file.name}`}
+            />
           ))}
           <label className={styles.sub_img_add}>
-            +
+            <span>+</span>
+            <span>Add images</span>
             <input
               type="file"
               accept="image/*"
@@ -617,79 +754,61 @@ function SectionEdit({
         </div>
       </div>
 
-      <label className={styles.btn}>
-        Choose section main image
-        <input
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(event) =>
-            selectSectionMainImage(sectionIndex, event)
-          }
-        />
-      </label>
-      {(imageUrl || sectionMainFiles[sectionIndex]) && (
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={() => clearSectionMainImage(sectionIndex)}
-        >
-          Remove section main image
-        </button>
-      )}
-      {(sectionGalleryFiles[sectionIndex]?.length || 0) > 0 && (
-        <p>
-          {sectionGalleryFiles[sectionIndex].length} section image(s) ready
-        </p>
-      )}
-
       <div className={styles.main_txt_info_container}>
         <div className={styles.short_info_container}>
-          <p>Title</p>
-          <input
-            className={styles.short_info}
-            value={section.title || ""}
-            onChange={(event) =>
-              updateSection(sectionIndex, "title", event.target.value)
-            }
-          />
-          <p>Sub Title</p>
-          <input
-            className={styles.short_info}
-            value={section.subTitle || ""}
-            onChange={(event) =>
-              updateSection(sectionIndex, "subTitle", event.target.value)
-            }
-          />
+          <label>
+            Title
+            <input
+              className={styles.short_info}
+              value={section.title || ""}
+              onChange={(event) =>
+                updateSection(sectionIndex, "title", event.target.value)
+              }
+            />
+          </label>
+          <label>
+            Subtitle
+            <input
+              className={styles.short_info}
+              value={section.subTitle || ""}
+              onChange={(event) =>
+                updateSection(sectionIndex, "subTitle", event.target.value)
+              }
+            />
+          </label>
         </div>
 
         <div className={styles.long_info_container}>
-          <p>Short Description</p>
-          <textarea
-            className={styles.long_info}
-            rows={4}
-            value={section.shortDescription || ""}
-            onChange={(event) =>
-              updateSection(
-                sectionIndex,
-                "shortDescription",
-                event.target.value,
-              )
-            }
-          />
-          <p>Long Description</p>
-          <textarea
-            className={styles.long_info}
-            rows={8}
-            value={section.longDescription || ""}
-            onChange={(event) =>
-              updateSection(
-                sectionIndex,
-                "longDescription",
-                event.target.value,
-              )
-            }
-          />
+          <label>
+            Short description
+            <textarea
+              className={styles.long_info}
+              rows={4}
+              value={section.shortDescription || ""}
+              onChange={(event) =>
+                updateSection(
+                  sectionIndex,
+                  "shortDescription",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
+          <label>
+            Long description
+            <textarea
+              className={styles.long_info}
+              rows={8}
+              value={section.longDescription || ""}
+              onChange={(event) =>
+                updateSection(
+                  sectionIndex,
+                  "longDescription",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
         </div>
       </div>
 

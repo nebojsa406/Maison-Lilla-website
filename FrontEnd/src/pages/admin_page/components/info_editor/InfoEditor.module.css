@@ -315,6 +315,43 @@
   padding: 12px 18px;
 }
 
+.scheduled_week_filter {
+  width: min(360px, calc(100% - 36px));
+  margin: 16px 18px;
+}
+
+.scheduled_week {
+  border-bottom: 1px solid #ebe8e3;
+}
+
+.scheduled_week > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  color: #45433f;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scheduled_week > summary span:last-child {
+  color: #777;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.scheduled_week_selected {
+  padding: 0 18px 8px;
+}
+
+.scheduled_week_selected h3 {
+  margin: 12px 0 0;
+  color: #45433f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .scheduled_dates .empty_worktime {
   padding: 14px 18px;
 }

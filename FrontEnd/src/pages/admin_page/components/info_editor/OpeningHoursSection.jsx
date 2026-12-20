@@ -29,7 +29,7 @@ const presetFields = [
     minField: "weekendOpen",
   },
 ];
-const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const timePattern = /^(?:[01]\d|2[0-3]):00$/;
 
 function getLocalDateString(date) {
   const year = date.getFullYear();
@@ -71,8 +71,12 @@ function createWeekDraft(weekStart, workTime) {
 }
 
 function getEntryError(entry) {
-  if (!timePattern.test(entry.start)) return "Enter a valid opening time.";
-  if (!timePattern.test(entry.end)) return "Enter a valid closing time.";
+  if (!timePattern.test(entry.start)) {
+    return "Enter an opening time on the hour.";
+  }
+  if (!timePattern.test(entry.end)) {
+    return "Enter a closing time on the hour.";
+  }
 
   const [startHour, startMinute] = entry.start.split(":").map(Number);
   const [endHour, endMinute] = entry.end.split(":").map(Number);
@@ -91,6 +95,71 @@ function formatWeekDate(date) {
   });
 }
 
+function normalizeScheduledDate(dateString) {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(dateString || "");
+  if (!match) return null;
+
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return `${yearText}-${String(month).padStart(2, "0")}-${String(day).padStart(
+    2,
+    "0",
+  )}`;
+}
+
+function getScheduledWeekStart(dateString) {
+  const normalizedDate = normalizeScheduledDate(dateString);
+  if (!normalizedDate) return null;
+  const [year, month, day] = normalizedDate.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return getLocalDateString(date);
+}
+
+function groupScheduledDates(workTime) {
+  const groups = new Map();
+  workTime.forEach((entry, index) => {
+    const weekStart = getScheduledWeekStart(entry.date);
+    const key = weekStart || "undated";
+    if (!groups.has(key)) {
+      groups.set(key, { key, weekStart, entries: [] });
+    }
+    groups.get(key).entries.push({ entry, index });
+  });
+
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      entries: group.entries.sort((first, second) =>
+        (normalizeScheduledDate(first.entry.date) || "").localeCompare(
+          normalizeScheduledDate(second.entry.date) || "",
+        ),
+      ),
+    }))
+    .sort((first, second) => {
+      if (!first.weekStart) return 1;
+      if (!second.weekStart) return -1;
+      return second.weekStart.localeCompare(first.weekStart);
+    });
+}
+
+function formatScheduledWeek(weekStart) {
+  const [year, month, day] = weekStart.split("-").map(Number);
+  const weekEnd = new Date(year, month - 1, day + 6);
+  return `${formatWeekDate(weekStart)} – ${formatWeekDate(getLocalDateString(weekEnd))}`;
+}
+
 function createEmptyWorkTimeEntry() {
   return {
     date: "",
@@ -99,7 +168,11 @@ function createEmptyWorkTimeEntry() {
   };
 }
 
-export default function OpeningHoursSection({ info, setInfoField }) {
+export default function OpeningHoursSection({
+  info,
+  setInfoField,
+  onDraftChange,
+}) {
   const workTime = Array.isArray(info.workTime) ? info.workTime : [];
   const preset = info.preset || {};
   const presets =
@@ -110,12 +183,20 @@ export default function OpeningHoursSection({ info, setInfoField }) {
   const [weekDraft, setWeekDraft] = useState(() =>
     createWeekDraft(getCurrentWeekStart(), workTime),
   );
+  const [hasScheduleDraft, setHasScheduleDraft] = useState(false);
   const [weekSubmitted, setWeekSubmitted] = useState(false);
   const [weekStatus, setWeekStatus] = useState("");
   const [isAddingPreset, setIsAddingPreset] = useState(false);
   const [newPreset, setNewPreset] = useState(() => ({ ...preset, name: "" }));
   const [presetError, setPresetError] = useState("");
   const [presetStatus, setPresetStatus] = useState("");
+  const [scheduledWeekFilter, setScheduledWeekFilter] = useState("all");
+  const scheduledWeeks = groupScheduledDates(workTime);
+  const selectedScheduledWeek =
+    scheduledWeekFilter === "all" ||
+    scheduledWeeks.some((group) => group.key === scheduledWeekFilter)
+      ? scheduledWeekFilter
+      : "all";
 
   function updateEntry(index, field, value) {
     setWeekDraft((currentDraft) =>
@@ -123,15 +204,25 @@ export default function OpeningHoursSection({ info, setInfoField }) {
         entryIndex === index ? { ...entry, [field]: value } : entry,
       ),
     );
+    setHasScheduleDraft(true);
+    onDraftChange?.("schedule", true);
     setWeekSubmitted(false);
     setWeekStatus("");
   }
 
   function changeWeek(value) {
     if (!value) return;
+    if (
+      hasScheduleDraft &&
+      !window.confirm("Discard unsaved opening hours for this week?")
+    ) {
+      return;
+    }
     const nextWeekStart = getWeekStart(value);
     setWeekStart(nextWeekStart);
     setWeekDraft(createWeekDraft(nextWeekStart, workTime));
+    setHasScheduleDraft(false);
+    onDraftChange?.("schedule", false);
     setWeekSubmitted(false);
     setWeekStatus("");
   }
@@ -147,6 +238,8 @@ export default function OpeningHoursSection({ info, setInfoField }) {
         };
       }),
     );
+    setHasScheduleDraft(true);
+    onDraftChange?.("schedule", true);
     setWeekSubmitted(false);
     setWeekStatus("");
   }
@@ -161,6 +254,8 @@ export default function OpeningHoursSection({ info, setInfoField }) {
       ...weekDraft,
     ].sort((entryA, entryB) => entryA.date.localeCompare(entryB.date));
     setInfoField("root", "workTime", updatedWorkTime);
+    setHasScheduleDraft(false);
+    onDraftChange?.("schedule", false);
     setWeekStatus("All seven dates are in the schedule. Save information to persist these changes.");
   }
 
@@ -195,6 +290,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
     setNewPreset({ ...preset, name: "" });
     setPresetError("");
     setPresetStatus("");
+    onDraftChange?.("preset", false);
     setIsAddingPreset(true);
   }
 
@@ -231,6 +327,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
     const addedPreset = { ...newPreset, name };
     setInfoField("root", "presets", [...presets, addedPreset]);
     setInfoField("root", "preset", addedPreset);
+    onDraftChange?.("preset", false);
     setIsAddingPreset(false);
     setPresetError("");
     setPresetStatus("Preset added. Save information to persist it.");
@@ -316,9 +413,10 @@ export default function OpeningHoursSection({ info, setInfoField }) {
               id="new-opening-preset-name"
               type="text"
               value={newPreset.name}
-              onChange={(event) =>
-                setNewPreset({ ...newPreset, name: event.target.value })
-              }
+              onChange={(event) => {
+              onDraftChange?.("preset", true);
+              setNewPreset({ ...newPreset, name: event.target.value });
+              }}
             />
           </label>
           <div className={styles.preset_fields}>
@@ -333,11 +431,16 @@ export default function OpeningHoursSection({ info, setInfoField }) {
                   className={styles.worktime_input}
                   id={`new-opening-preset-${field}`}
                   type="time"
+                  step="3600"
                   min={minField ? newPreset[minField] : undefined}
                   value={newPreset[field] || ""}
-                  onChange={(event) =>
-                    setNewPreset({ ...newPreset, [field]: event.target.value })
-                  }
+                  onChange={(event) => {
+                    onDraftChange?.("preset", true);
+                    setNewPreset({
+                      ...newPreset,
+                      [field]: event.target.value,
+                    });
+                  }}
                 />
               </label>
             ))}
@@ -355,6 +458,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
               className={styles.remove_schedule_button}
               onClick={() => {
                 setIsAddingPreset(false);
+                onDraftChange?.("preset", false);
                 setPresetError("");
               }}
             >
@@ -389,6 +493,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
                 className={styles.worktime_input}
                 id={`opening-preset-${field}`}
                 type="time"
+                step="3600"
                 min={minField ? preset[minField] : undefined}
                 required
                 value={preset[field] || ""}
@@ -437,6 +542,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
                   className={styles.worktime_input}
                   id={`${inputId}-start`}
                   type="time"
+                  step="3600"
                   value={entry.start}
                   aria-invalid={weekSubmitted && Boolean(error)}
                   aria-describedby={weekSubmitted && error ? `${inputId}-error` : undefined}
@@ -451,6 +557,7 @@ export default function OpeningHoursSection({ info, setInfoField }) {
                   className={styles.worktime_input}
                   id={`${inputId}-end`}
                   type="time"
+                  step="3600"
                   value={entry.end}
                   aria-invalid={weekSubmitted && Boolean(error)}
                   aria-describedby={weekSubmitted && error ? `${inputId}-error` : undefined}
@@ -485,50 +592,118 @@ export default function OpeningHoursSection({ info, setInfoField }) {
         <summary className={styles.scheduled_dates_summary}>
           <span>Scheduled dates ({workTime.length})</span>
           <span className={styles.scheduled_dates_hint}>
-            Expand to edit or remove existing dates
+            Grouped by week, newest first. Select a week to find dates quickly.
           </span>
         </summary>
         {workTime.length === 0 && (
           <p className={styles.empty_worktime}>No opening dates added yet.</p>
         )}
-        {workTime.map((entry, index) => (
-          <div className={styles.day_container} key={`${entry.date}-${index}`}>
-            {dateFields.map(({ field, label, type }) => {
-              const inputId = `worktime-${index}-${field}`;
-              return (
-                <label className={styles.schedule_field} htmlFor={inputId} key={field}>
-                  {label}
-                  <input
-                    className={styles.worktime_input}
-                    id={inputId}
-                    type={type}
-                    value={entry[field]}
-                    required
-                    onChange={(event) =>
-                      setInfoField(
-                        "root",
-                        "workTime",
-                        workTime.map((workTimeEntry, entryIndex) =>
-                          entryIndex === index
-                            ? { ...workTimeEntry, [field]: event.target.value }
-                            : workTimeEntry,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-              );
-            })}
-            <button
-              type="button"
-              className={styles.remove_schedule_button}
-              onClick={() => removeEntry(index)}
-              aria-label={`Remove opening hours for ${entry.date}`}
+        {scheduledWeeks.length > 0 && (
+          <label
+            className={`${styles.schedule_field} ${styles.scheduled_week_filter}`}
+            htmlFor="scheduled-week-filter"
+          >
+            Find a week
+            <select
+              className={styles.worktime_input}
+              id="scheduled-week-filter"
+              value={selectedScheduledWeek}
+              onChange={(event) => setScheduledWeekFilter(event.target.value)}
             >
-              Remove date
-            </button>
-          </div>
-        ))}
+              <option value="all">All weeks ({scheduledWeeks.length})</option>
+              {scheduledWeeks.map((group) => (
+                <option key={group.key} value={group.key}>
+                  {group.weekStart
+                    ? `${formatScheduledWeek(group.weekStart)} (${group.entries.length})`
+                    : `Dates without a valid date (${group.entries.length})`}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {scheduledWeeks
+          .filter(
+            (group) =>
+              selectedScheduledWeek === "all" ||
+              group.key === selectedScheduledWeek,
+          )
+          .map((group) => {
+            const label = group.weekStart
+              ? formatScheduledWeek(group.weekStart)
+              : "Dates without a valid date";
+            const entries = group.entries.map(({ entry, index }) => (
+              <div
+                className={styles.day_container}
+                key={`${entry.date}-${index}`}
+              >
+                {dateFields.map(({ field, label: fieldLabel, type }) => {
+                  const inputId = `worktime-${index}-${field}`;
+                  return (
+                    <label
+                      className={styles.schedule_field}
+                      htmlFor={inputId}
+                      key={field}
+                    >
+                      {fieldLabel}
+                      <input
+                        className={styles.worktime_input}
+                        id={inputId}
+                        type={type}
+                        step={type === "time" ? "3600" : undefined}
+                        value={entry[field]}
+                        required
+                        onChange={(event) =>
+                          setInfoField(
+                            "root",
+                            "workTime",
+                            workTime.map((workTimeEntry, entryIndex) =>
+                              entryIndex === index
+                                ? {
+                                    ...workTimeEntry,
+                                    [field]: event.target.value,
+                                  }
+                                : workTimeEntry,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={styles.remove_schedule_button}
+                  onClick={() => removeEntry(index)}
+                  aria-label={`Remove opening hours for ${entry.date}`}
+                >
+                  Remove date
+                </button>
+              </div>
+            ));
+
+            if (selectedScheduledWeek === group.key) {
+              return (
+                <section
+                  className={styles.scheduled_week_selected}
+                  key={group.key}
+                  aria-label={label}
+                >
+                  <h3>{label}</h3>
+                  {entries}
+                </section>
+              );
+            }
+
+            return (
+              <details className={styles.scheduled_week} key={group.key}>
+                <summary>
+                  <span>{label}</span>
+                  <span>{group.entries.length} dates</span>
+                </summary>
+                {entries}
+              </details>
+            );
+          })}
         <button
           type="button"
           className={styles.add_schedule_button}
