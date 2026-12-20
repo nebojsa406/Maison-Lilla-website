@@ -5,7 +5,7 @@
   flex-direction: column;
   align-items: center;
   padding: 48px 24px 72px;
-  color: #292929;
+  color: var(--txt1);
 }
 
 .editor_header {
@@ -15,7 +15,7 @@
 
 .editor_header > p {
   margin: 0 0 8px;
-  color: #777;
+  color: var(--txt3);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -31,7 +31,7 @@
 .editor_header > span {
   display: block;
   margin-top: 9px;
-  color: #707070;
+  color: var(--txt3);
   font-size: 15px;
 }
 
@@ -56,10 +56,10 @@
   box-sizing: border-box;
   min-width: 0;
   padding: 26px;
-  border: 1px solid #e4e1dc;
+  border: 1px solid var(--border1);
   border-radius: 12px;
-  background: #faf9f7;
-  box-shadow: 0 4px 16px rgba(35, 32, 27, 0.04);
+  background: var(--bg2);
+  box-shadow: var(--shadow1);
 }
 
 .personal_info,
@@ -83,7 +83,7 @@
 .personal_info p,
 .social_media_info p {
   margin: 8px 0 0;
-  color: #666;
+  color: var(--txt3);
   font-size: 13px;
   font-weight: 500;
 }
@@ -93,7 +93,7 @@
   display: grid;
   gap: 6px;
   margin-top: 8px;
-  color: #666;
+  color: var(--txt3);
   font-size: 13px;
   font-weight: 500;
 }
@@ -104,10 +104,10 @@
   min-width: 0;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid #dedbd5;
+  border: 1px solid var(--border2);
   border-radius: 7px;
-  background: #fff;
-  color: #292929;
+  background: var(--bg1);
+  color: var(--txt1);
   font: inherit;
   font-size: 14px;
   transition:
@@ -121,14 +121,14 @@
 
 .info_input::placeholder,
 .worktime_input::placeholder {
-  color: #a09d97;
+  color: var(--txt4);
 }
 
 .info_input:focus,
 .worktime_input:focus {
-  border-color: #77736c;
+  border-color: var(--border3);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(100, 96, 88, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--extra2) 14%, transparent);
 }
 
 .spacer1 {
@@ -151,7 +151,7 @@
 
 .worktime_heading p {
   margin: 0;
-  color: #777;
+  color: var(--txt3);
   font-size: 13px;
 }
 
@@ -168,18 +168,18 @@
   display: grid;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #e4e1dc;
+  border: 1px solid var(--border1);
   border-radius: 9px;
-  background: #fff;
+  background: var(--bg1);
 }
 
 .preset_library {
   display: grid;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #e4e1dc;
+  border: 1px solid var(--border1);
   border-radius: 9px;
-  background: #fff;
+  background: var(--bg1);
 }
 
 .preset_library_heading {
@@ -205,21 +205,21 @@
 .preset_option_selected {
   min-height: 38px;
   padding: 0 14px;
-  border: 1px solid #dedbd5;
+  border: 1px solid var(--border2);
   border-radius: 7px;
   font: inherit;
   cursor: pointer;
 }
 
 .preset_option {
-  background: #fff;
-  color: #292929;
+  background: var(--bg1);
+  color: var(--txt1);
 }
 
 .preset_option_selected {
-  border-color: #292929;
-  background: #292929;
-  color: #fff;
+  border-color: var(--extra2);
+  background: var(--extra2);
+  color: var(--txt1);
 }
 
 .preset_actions {
@@ -251,19 +251,19 @@
   align-items: end;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid #ebe8e3;
+  border-bottom: 1px solid var(--border1);
 }
 
 .week_day_heading {
   display: grid;
   gap: 4px;
   padding-bottom: 11px;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 13px;
 }
 
 .week_day_heading span {
-  color: #777;
+  color: var(--txt3);
   font-size: 12px;
 }
 
@@ -275,18 +275,18 @@
 }
 
 .schedule_error {
-  color: #a22;
+  color: var(--error);
 }
 
 .week_status {
-  color: #356b3f;
+  color: var(--success);
 }
 
 .scheduled_dates {
   overflow: hidden;
-  border: 1px solid #e4e1dc;
+  border: 1px solid var(--border1);
   border-radius: 9px;
-  background: #fff;
+  background: var(--bg1);
 }
 
 .scheduled_dates_summary {
@@ -295,18 +295,18 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
-  color: #292929;
+  color: var(--txt1);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .scheduled_dates[open] > .scheduled_dates_summary {
-  border-bottom: 1px solid #ebe8e3;
+  border-bottom: 1px solid var(--border1);
 }
 
 .scheduled_dates_hint {
-  color: #777;
+  color: var(--txt3);
   font-size: 12px;
   font-weight: 400;
 }
@@ -321,7 +321,7 @@
 }
 
 .scheduled_week {
-  border-bottom: 1px solid #ebe8e3;
+  border-bottom: 1px solid var(--border1);
 }
 
 .scheduled_week > summary {
@@ -329,14 +329,14 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .scheduled_week > summary span:last-child {
-  color: #777;
+  color: var(--txt3);
   font-size: 12px;
   font-weight: 400;
 }
@@ -347,7 +347,7 @@
 
 .scheduled_week_selected h3 {
   margin: 12px 0 0;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 14px;
   font-weight: 600;
 }
@@ -366,20 +366,20 @@
   align-items: end;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid #ebe8e3;
+  border-bottom: 1px solid var(--border1);
 }
 
 .schedule_field {
   display: grid;
   gap: 6px;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 13px;
   font-weight: 500;
 }
 
 .empty_worktime {
   margin: 0;
-  color: #777;
+  color: var(--txt3);
   font-size: 14px;
 }
 
@@ -390,7 +390,7 @@
 .showcase_container > label {
   display: grid;
   gap: 10px;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 16px;
   font-weight: 600;
 }
@@ -407,8 +407,8 @@
   padding: 0 20px;
   border: 0;
   border-radius: 7px;
-  background: #292929;
-  color: #fff;
+  background: var(--extra2);
+  color: var(--txt1);
   font: inherit;
   cursor: pointer;
 }
@@ -422,7 +422,7 @@
 .remove_schedule_button {
   min-height: 42px;
   padding: 0 14px;
-  border: 1px solid #dedbd5;
+  border: 1px solid var(--border2);
   border-radius: 7px;
   font: inherit;
   cursor: pointer;
@@ -430,18 +430,18 @@
 
 .add_schedule_button {
   align-self: flex-start;
-  background: #292929;
-  color: #fff;
+  background: var(--extra2);
+  color: var(--txt1);
 }
 
 .remove_schedule_button {
-  background: #fff;
-  color: #292929;
+  background: var(--bg1);
+  color: var(--txt1);
 }
 
 .status_message {
   padding: 48px 24px;
-  color: #707070;
+  color: var(--txt3);
   text-align: center;
 }
 
@@ -451,21 +451,21 @@
   display: grid;
   gap: 16px;
   padding: 24px;
-  border: 1px solid #e4e1dc;
+  border: 1px solid var(--border1);
   border-radius: 12px;
-  background: #faf9f7;
+  background: var(--bg2);
 }
 
 .login_form label {
   display: grid;
   gap: 7px;
-  color: #45433f;
+  color: var(--txt2);
   font-size: 14px;
 }
 
 .login_form [role="alert"] {
   margin: 0;
-  color: #a22;
+  color: var(--error);
 }
 
 @media (max-width: 700px) {

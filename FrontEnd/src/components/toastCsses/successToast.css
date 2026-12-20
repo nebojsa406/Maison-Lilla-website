@@ -1,16 +1,16 @@
 .Toastify__toast.successToast {
-  background: #1C1712;
-  color: #C79A5C;
+  background: var(--bg);
+  color: var(--warning);
   border-radius: 12px;
 }
 .Toastify__progress-bar.successProgress {
-  background: #d6b41c !important;
+  background: var(--warning) !important;
 }
 .Toastify__progress-bar--bg {
-  background: #1C1712 !important;
+  background: var(--bg) !important;
 }
 
 .Toastify__toast.successToast .Toastify__close-button {
-  color: #F4E7D0;
+  color: var(--txt2);
   opacity: 1;
 }

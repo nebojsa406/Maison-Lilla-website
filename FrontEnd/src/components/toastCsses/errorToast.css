@@ -1,15 +1,15 @@
 .Toastify__toast.errorToast {
-  background: #1C1712;
-  color: #ee7220;
+  background: var(--bg);
+  color: var(--error);
 }
 .Toastify__progress-bar.errorProgress {
-  background: #d4371b !important;
+  background: var(--error) !important;
 }
 .Toastify__progress-bar--bg {
-  background: #1C1712 !important;
+  background: var(--bg) !important;
 }
 
 .Toastify__toast.errorToast .Toastify__close-button {
-  color: #F4E7D0;
+  color: var(--txt2);
   opacity: 1;
 }

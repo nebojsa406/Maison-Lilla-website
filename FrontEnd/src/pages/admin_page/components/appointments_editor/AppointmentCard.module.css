@@ -7,11 +7,11 @@
   width: 100%;
   box-sizing: border-box;
   padding: 14px 16px;
-  border: 1px solid #d4d4d4;
-  border-left: 3px solid #777;
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--border3);
   border-radius: 3px;
-  background: #f5f5f5;
-  color: #222;
+  background: var(--bg2);
+  color: var(--txt1);
   font-family: "Work Sans", sans-serif;
   font-size: 14px;
 }
@@ -23,7 +23,7 @@
   padding: 32px;
   border-left-width: 4px;
   border-radius: 5px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow1);
 }
 
 .appointment_popout_card .appointment_results_card_info_div {
@@ -52,7 +52,7 @@
 
 .appointment_popout_card .appointment_results_card_details > p:first-child {
   margin-bottom: 12px;
-  color: #555;
+  color: var(--txt2);
   font-family: "Space Mono", monospace;
   font-size: 14px;
   letter-spacing: 0.08em;
@@ -71,7 +71,7 @@
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #888 #f0f0f0;
+  scrollbar-color: var(--border3) var(--bg3);
   scrollbar-width: thin;
 }
 
@@ -91,13 +91,13 @@
 
 .details_show_more_btn {
   appearance: none;
-  background: #fff;
+  background: var(--bg1);
   border: 0;
   padding: 0;
   margin: 0;
   font: inherit;
   font-size: 15px;
-  color: #555;
+  color: var(--txt2);
   line-height: inherit;
   text-align: inherit;
   cursor: pointer;
@@ -110,13 +110,13 @@
 
 .appointment_results_card p:first-child {
   grid-column: 1 / -1;
-  color: #222;
+  color: var(--txt1);
   font-size: 16px;
   font-weight: 600;
 }
 
 .appointment_results_card p:not(:first-child) {
-  color: #666;
+  color: var(--txt3);
   font-family: "Space Mono", monospace;
   font-size: 13px;
   letter-spacing: 0.02em;
@@ -128,13 +128,13 @@
 }
 
 .appointment_results_card:hover {
-  border-color: #777;
-  background: #ededed;
+  border-color: var(--border3);
+  background: var(--bg3);
 }
 
 .appointment_done {
-  border: 1px solid #d4d4d4;
-  background: #f0f0f0;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
 }
 
 .appointment_admin_card {
@@ -170,15 +170,15 @@
   padding: 3px;
   border: 0;
   border-radius: 3px;
-  color: #555;
+  color: var(--txt2);
   background: transparent;
   cursor: pointer;
 }
 
 .appointment_copy_button:hover,
 .appointment_copy_button:focus-visible {
-  color: #111;
-  background: #ddd;
+  color: var(--txt1);
+  background: var(--bg3);
   outline: none;
 }
 
@@ -195,8 +195,8 @@
 }
 
 .appointment_results_card.admin_selected_card {
-  border: 2px solid #777;
-  background: #e8e8e8;
+  border: 2px solid var(--border3);
+  background: var(--bg3);
 }
 
 .apc_appointments .appointment_results_card p {
@@ -217,11 +217,11 @@
   appearance: none;
   min-height: 32px;
   padding: 6px 12px;
-  border: 1px solid #bbb;
+  border: 1px solid var(--border2);
   border-radius: 999px;
   background: transparent;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  color: #222;
+  box-shadow: var(--shadow1);
+  color: var(--txt1);
   cursor: pointer;
   font-family: var(--font3);
   font-size: 14px;
@@ -240,15 +240,15 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: start;
   gap: 14px;
-  border-color: #e4e1dc;
+  border-color: var(--border1);
   border-left: 3px solid #8a877f;
   border-radius: 9px;
-  background: #faf9f7;
+  background: var(--bg2);
 }
 
 .appointment_admin_card:hover {
-  border-color: #aaa69e;
-  background: #f5f4f1;
+  border-color: var(--border3);
+  background: var(--bg2);
 }
 
 .appointment_admin_card .appointment_results_card_info_div {
@@ -264,18 +264,18 @@
   height: 100px;
   padding: 8px;
   border-radius: 6px;
-  background: #f0efec;
+  background: var(--bg3);
 }
 
 .appointment_admin_card .btn {
-  border-color: #d7c3c0;
-  background: #fff;
-  color: #8d3933;
+  border-color: var(--error);
+  background: var(--bg1);
+  color: var(--error);
 }
 
 .appointment_admin_card .btn:hover:not(:disabled) {
-  border-color: #8d3933;
-  background: #f8edeb;
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, var(--bg2));
 }
 
 .appointment_admin_card .btn:disabled {
