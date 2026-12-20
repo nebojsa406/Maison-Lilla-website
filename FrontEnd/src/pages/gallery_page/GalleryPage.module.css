@@ -1,4 +1,5 @@
 .galleryPage {
+  color: var(--txt2);
   padding-top: 100px;
   min-height: 100vh;
   width: 100%;

@@ -8,47 +8,14 @@ import {
   postAppointment,
   getByPhone,
 } from "../../api/appointments.js";
-import {useDataStore} from "../../store/useDataStore.js";
+import { useDataStore } from "../../store/useDataStore.js";
 import { getServices } from "../../api/services.js";
-
-
-function getLocalDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function getTimeInMinutes(time) {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * 60 + minutes;
-}
-
-function getOpeningTimeSlots(workTime, date) {
-  if (!Array.isArray(workTime) || !date) return [];
-
-  const schedules = workTime.filter((entry) => entry.date === date);
-  const slots = new Set();
-  for (const schedule of schedules) {
-    if (
-      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.start) ||
-      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.end)
-    ) {
-      continue;
-    }
-
-    const start = getTimeInMinutes(schedule.start);
-    const end = getTimeInMinutes(schedule.end);
-    if (end <= start) continue;
-
-    for (let minutes = start; minutes < end; minutes += 30) {
-      const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
-      const remainder = String(minutes % 60).padStart(2, "0");
-      slots.add(`${hours}:${remainder}`);
-    }
-  }
-  return [...slots].sort();
-}
+import BookingCalendar from "./components/BookingCalendar.jsx";
+import {
+  getLocalDateString,
+  getTimeInMinutes,
+  getOpeningTimeSlots,
+} from "../../components/general/functions/generalFunctions.js";
 
 export default function BookingPage() {
   const workTimeInfo = useDataStore((state) => state.info.workTime);
@@ -67,7 +34,7 @@ export default function BookingPage() {
   //search by phone apointment data
   const [searchPhone, setSearchPhone] = useState("");
   const [appointmentsByPhone, setAppointmentsByPhone] = useState([]);
-  const [showAppointmentSearch, setShowAppointmentSearch] = useState(true);
+  const [showAppointmentSearch, setShowAppointmentSearch] = useState(false);
   const [showAppointments, setShowAppointments] = useState(false);
 
   //appointment data
@@ -142,24 +109,26 @@ export default function BookingPage() {
     };
   }, [selectedDate]);
 
-  const timeSlots = getOpeningTimeSlots(workTimeInfo, selectedDate).map((time) => {
-    const timeSlot = getTimeInMinutes(time);
+  const timeSlots = getOpeningTimeSlots(workTimeInfo, selectedDate).map(
+    (time) => {
+      const timeSlot = getTimeInMinutes(time);
 
-    for (const takenTime of takenTimes) {
-      if (
-        selectedDate &&
-        selectedDate !== "" &&
-        selectedDate === takenTime.date.slice(0, 10)
-      ) {
-        if (time === takenTime.time) return { time: time, available: false };
+      for (const takenTime of takenTimes) {
+        if (
+          selectedDate &&
+          selectedDate !== "" &&
+          selectedDate === takenTime.date.slice(0, 10)
+        ) {
+          if (time === takenTime.time) return { time: time, available: false };
+        }
       }
-    }
 
-    if (selectedDate === dateToday && currentTimeInMinutes > timeSlot)
-      return { time: time, available: false };
-
-    return { time: time, available: true };
-  });
+      if (selectedDate === dateToday && currentTimeInMinutes > timeSlot) {
+        return { time: time, available: false };
+      }
+      return { time: time, available: true };
+    },
+  );
 
   async function handleConfirmAppointment(event) {
     event.preventDefault();
@@ -239,19 +208,6 @@ export default function BookingPage() {
     setSearchPhone("");
   }
 
-  function handleDateShift(days) {
-    const [year, month, day] = (selectedDate || dateToday)
-      .split("-")
-      .map(Number);
-    const nextDate = new Date(year, month - 1, day + days);
-    const nextDateString = getLocalDateString(nextDate);
-
-    if (nextDateString < dateToday) return;
-
-    setSelectedDate(nextDateString);
-    setSelectedTime("");
-  }
-
   return (
     <div className={styles.booking_page}>
       <section className={styles.booking_page_section}>
@@ -275,7 +231,7 @@ export default function BookingPage() {
               className={styles.open_appointment_search_btn}
               onClick={() => setShowAppointmentSearch(true)}
             >
-              Find an appointment
+              Find you'r appointment
             </button>
           )}
 
@@ -328,35 +284,15 @@ export default function BookingPage() {
           </div>
           <div className={styles.booking_page_date_section}>
             <p className={styles.booking_page_eyebrow}>CHOOSE A DATE</p>
-            <div className={styles.booking_page_date_controls}>
-              <button
-                type="button"
-                onClick={() => handleDateShift(-1)}
-                className={styles.booking_page_date_shift}
-                aria-label="Previous date"
-              >
-                {"<"}
-              </button>
-              <input
-                type="date"
-                min={dateToday}
-                value={selectedDate}
-                onChange={(e) => {
-                  setSelectedDate(e.target.value);
-                  setSelectedTime("");
-                }}
-                className={styles.booking_page_date_input}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => handleDateShift(1)}
-                className={styles.booking_page_date_shift}
-                aria-label="Next date"
-              >
-                {">"}
-              </button>
-            </div>
+            <BookingCalendar
+              workTime={workTimeInfo}
+              selectedDate={selectedDate}
+              minDate={dateToday}
+              onSelect={(date) => {
+                setSelectedDate(date);
+                setSelectedTime("");
+              }}
+            />
           </div>
           <div className={styles.booking_page_time_section}>
             <p className={styles.booking_page_eyebrow}>CHOOSE A TIME</p>

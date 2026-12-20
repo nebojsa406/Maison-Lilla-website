@@ -151,6 +151,44 @@
   flex: 0 0 42%;
 }
 
+.appointment_admin_card .appointment_copyable_field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.appointment_copy_value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.appointment_copy_button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 3px;
+  color: #555;
+  background: transparent;
+  cursor: pointer;
+}
+
+.appointment_copy_button:hover,
+.appointment_copy_button:focus-visible {
+  color: #111;
+  background: #ddd;
+  outline: none;
+}
+
+.appointment_copy_button svg {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
 .appointment_admin_card .appointment_results_card_details {
   flex: 1 1 0;
   min-width: 0;

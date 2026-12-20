@@ -1,15 +1,11 @@
 import styles from "./Footer.module.css";
 import { Link } from "react-router-dom";
-
-const address = "Josipa Broza 14";
-const contactNum = "068 442 443";
-const contactEmail = "info-MaisonLilla01@gmail.com";
-const workingDays = ["monday", "friday"];
-const notWorkingDays = ["saturaday", "sunday"];
-const workingTime = ["8 am", "10:30 pm"];
 import { useDataStore } from "../../store/useDataStore.js";
+import { getLocalDateString } from "../general/functions/generalFunctions.js";
+
 
 export default function Footer() {
+  const dateToday = getLocalDateString();
   const info = useDataStore((state) => state.info);
   console.log(info);
   function Working() {

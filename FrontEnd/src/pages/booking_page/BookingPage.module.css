@@ -108,27 +108,6 @@
   font-family: "Space Mono", monospace;
 }
 
-.booking_page_date_controls {
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.booking_page_date_shift {
-  font-family: "Space Mono", monospace;
-  font-size: 20px;
-  color: var(--txt1);
-  background: var(--bg2);
-  border: 1px solid var(--border4);
-  padding: 8px 18px;
-  text-align: center;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
 .booking_page_title_wrapper h2 {
   font-size: 54px;
   letter-spacing: 0.1rem;
@@ -170,7 +149,6 @@
   box-sizing: border-box;
 }
 
-.booking_page_date_input,
 .booking_page_email_input,
 .booking_page_message_input,
 .booking_page_name_phone_fields input {
@@ -197,11 +175,6 @@
 .booking_page_service_btn:hover {
   background-color: var(--border3);
   color: var(--txt1);
-}
-
-.booking_page_date_input {
-  font-size: 18px;
-  color-scheme: light;
 }
 
 .booking_page_service_price {
@@ -296,11 +269,6 @@
   justify-content: center;
   gap: 1rem;
   width: 100%;
-}
-
-.booking_page_details_fields input:invalid,
-.booking_page_date_input:invalid {
-  border-color: var(--error);
 }
 
 .booking_page_name_phone_fields {

@@ -3,13 +3,7 @@ import { toast } from "react-toastify";
 import { useDataStore } from "../../../../store/useDataStore.js";
 import AppointmentCard from "./AppointmentCard.jsx";
 import styles from "./AppointmentEditor.module.css";
-
-function getLocalDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
+import { getLocalDateString } from "../../../../components/general/functions/generalFunctions.js";
 
 export default function AppointmentEditor() {
   const dateToday = getLocalDateString();

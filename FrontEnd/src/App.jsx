@@ -6,7 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { useDataStore } from "./store/useDataStore.js";
 
 import HomePage from "./pages/home_page/HomePage.jsx";
-import LocationPage from "./pages/location_page/Locationpage.jsx";
+import LocationPage from "./pages/location_page/LocationPage.jsx";
 import GalleryPage from "./pages/gallery_page/GalleryPage.jsx";
 import ServicesPage from "./pages/service_page/ServicePage.jsx";
 import BookingPage from "./pages/booking_page/BookingPage.jsx";
