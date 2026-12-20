@@ -26,11 +26,16 @@ function Layout() {
   const fetchInfo = useDataStore((state) => state.fetchInfo);
   const fetchServices = useDataStore((state) => state.fetchServices);
   const fetchLocations = useDataStore((state) => state.fetchLocations);
+  const refreshSession = useDataStore((state) => state.refreshSession);
   const clientDataLoadStarted = useRef(false);
 
   useEffect(() => {
     if (clientDataLoadStarted.current) return;
     clientDataLoadStarted.current = true;
+
+    refreshSession().catch((error) => {
+      toast.error(error.message || "Failed to restore session");
+    });
 
     const requests = [
       ["business information", fetchInfo()],
@@ -50,7 +55,7 @@ function Layout() {
         });
       },
     );
-  }, [fetchInfo, fetchServices, fetchLocations]);
+  }, [fetchInfo, fetchServices, fetchLocations, refreshSession]);
 
   const clientData = {
     info,

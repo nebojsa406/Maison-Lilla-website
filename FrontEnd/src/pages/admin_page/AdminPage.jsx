@@ -24,18 +24,11 @@ export default function AdminPage() {
   const authLoading = useDataStore((state) => state.authLoading);
   const authError = useDataStore((state) => state.authError);
   const loginUser = useDataStore((state) => state.loginUser);
-  const refreshSession = useDataStore((state) => state.refreshSession);
   const logoutUser = useDataStore((state) => state.logoutUser);
 
   const reportUnsavedChanges = useCallback((editorState) => {
     setUnsavedEditor(editorState);
   }, []);
-
-  useEffect(() => {
-    refreshSession().catch((error) => {
-      toast.error(error.message || "Failed to restore administrator session");
-    });
-  }, [refreshSession]);
 
   useEffect(() => {
     if (!unsavedEditor.dirty) return undefined;
@@ -57,12 +50,18 @@ export default function AdminPage() {
     setActiveEdit(nextEdit);
   }
 
-  function requestLogout() {
+  const requestLogout = useCallback(() => {
     if (unsavedEditor.dirty) {
       setPendingEdit({ nextEdit: activeEdit, logout: true });
       return;
     }
     logoutUser().catch((error) => toast.error(error.message));
+  }, [activeEdit, logoutUser, unsavedEditor.dirty]);
+
+  function confirmLogout() {
+    if (window.confirm("Are you sure you want to log out?")) {
+      requestLogout();
+    }
   }
 
   async function saveAndLeaveEditor() {
@@ -168,13 +167,6 @@ export default function AdminPage() {
 
   return (
     <div className={styles.admin_page}>
-      <button
-        type="button"
-        className={styles.sign_out}
-        onClick={requestLogout}
-      >
-        Sign out
-      </button>
       <div className={styles.buttons_container}>
         <Button1
           name="location"
@@ -196,6 +188,13 @@ export default function AdminPage() {
           onSelect={selectEditor}
           active={activeEdit === "appointments"}
         />
+        <button
+          type="button"
+          className={styles.logout_button}
+          onClick={confirmLogout}
+        >
+          Log out
+        </button>
       </div>
 
       {activeEdit === "info" ? (
