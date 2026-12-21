@@ -2,11 +2,12 @@ import styles from "./Footer.module.css";
 import { Link } from "react-router-dom";
 import { useDataStore } from "../../store/useDataStore.js";
 import { getLocalDateString } from "../general/functions/generalFunctions.js";
+import WorkingWeek from "./components/WorkingWeek.jsx";
 
 export default function Footer() {
-  const dateToday = getLocalDateString()
-  const today = new Date().getDay();
-  const days = [
+  const dateToday = getLocalDateString();
+  const [year, month, date] = dateToday.split("-").map(Number);
+  const day = [
     "Sunday",
     "Monday",
     "Tuesday",
@@ -14,28 +15,9 @@ export default function Footer() {
     "Thursday",
     "Friday",
     "Saturday",
-  ];
-  console.log("dateToday: ", dateToday)
-  console.log("days: ", days[today]);
+  ][new Date(year, month - 1, date).getDay()];
   const info = useDataStore((state) => state.info);
-  console.log(info);
-  function Working() {
-    //for (let i ``)
-    return (
-      <div className={styles.footer_text_container}>
-        <div>
-          <p className={styles.footer_text}>monday: </p>
-          <p className={styles.footer_text}>Tuesday: </p>
-          <p className={styles.footer_text}>Wednesday: </p>
-          <p className={styles.footer_text}>Thursday: </p>
-          <p className={styles.footer_text}>Friday: </p>
-          <p className={styles.footer_text}>Saturday: </p>
-          <p className={styles.footer_text}>Sunday: </p>
-        </div>
-        <p className={styles.footer_text}>call us: {info.contact.phone}</p>
-      </div>
-    );
-  }
+
   return (
     <footer className={styles.footer}>
       <div className={styles.footer_content}>
@@ -66,7 +48,12 @@ export default function Footer() {
 
         <div className={styles.footer_section}>
           <h3 className={styles.footer_heading}>WORKING</h3>
-          <Working />
+          <WorkingWeek
+            day={day}
+            dateToday={dateToday}
+            workTime={info.workTime}
+            contact={info.contact}
+          />
         </div>
 
         <div className={styles.footer_section}>
