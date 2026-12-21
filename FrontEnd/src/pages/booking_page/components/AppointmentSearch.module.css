@@ -38,7 +38,12 @@
 .close_appointment_search_btn:focus-visible {
     color: var(--txt1);
     background: var(--border3);
-    outline: none;
+}
+
+.close_appointment_search_btn:focus-visible,
+.appointment_search .search_appointment_btn:focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: 2px;
 }
 
 .appointment_search_icon {
@@ -88,10 +93,10 @@
     align-self: start;
     justify-self: start;
     padding: 7px 12px;
-    border: 1px solid var(--txt2);
+    border: 1px solid var(--action);
     border-radius: 2px;
-    color: var(--txt1);
-    background: var(--border3);
+    color: var(--actionText);
+    background: var(--action);
     font-family: "Space Mono", monospace;
     font-size: 12px;
     letter-spacing: 0.1em;
@@ -100,8 +105,8 @@
 
 .appointment_search .search_appointment_btn:hover:not(:disabled),
 .appointment_search .search_appointment_btn:focus-visible {
-    background: var(--bg3);
-    outline: none;
+    border-color: var(--actionHover);
+    background: var(--actionHover);
 }
 
 @media (max-width: 700px) {

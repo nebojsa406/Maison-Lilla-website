@@ -27,7 +27,15 @@
 .open_appointment_search_btn:hover,
 .open_appointment_search_btn:focus-visible {
   background: var(--border3);
-  outline: none;
+}
+
+.open_appointment_search_btn:focus-visible,
+.open_appointments_list:focus-visible,
+.booking_page_service_btn:focus-visible,
+.booking_page_time_btn:focus-visible,
+.booking_page_submit_btn:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
 
 .appointment_tools_section {
@@ -57,7 +65,6 @@
 .open_appointments_list:focus-visible {
   color: var(--txt1);
   background: var(--bg3);
-  outline: none;
 }
 
 .open_appointments_list {
@@ -167,13 +174,13 @@
 }
 
 .booking_page_service_btn_selected {
-  background: var(--border3);
-  border-color: var(--border3);
+  background: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
+  border-color: var(--highlight);
   color: var(--txt1);
 }
 
 .booking_page_service_btn:hover {
-  background-color: var(--border3);
+  background-color: var(--bg3);
   color: var(--txt1);
 }
 
@@ -221,14 +228,14 @@
 }
 
 .booking_page_time_btn:hover:not(:disabled) {
-  background-color: var(--border3);
+  background-color: var(--bg3);
   color: var(--txt1);
 }
 
 .booking_page_time_btn_selected {
-  background-color: var(--border3);
+  background-color: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
   color: var(--txt1);
-  border-color: var(--border3);
+  border-color: var(--highlight);
 }
 
 .booking_page_time_btn_unavailable {
@@ -245,12 +252,12 @@
 
 .booking_page_time_btn_appointment {
   background-color: var(--warning);
-  color: var(--txt1);
+  color: var(--txtInverse);
 }
 
 .booking_page_time_btn_past_appointment {
   background-color: var(--error);
-  color: var(--txt1);
+  color: var(--txtInverse);
 }
 
 .booking_page_details_section {
@@ -298,9 +305,9 @@
   font-family: "Space Mono", monospace;
   width: 100%;
   font-size: 14px;
-  color: var(--txt1);
-  background: var(--border3);
-  border: 1px solid var(--border3);
+  color: var(--actionText);
+  background: var(--action);
+  border: 1px solid var(--action);
   padding: 20px 0;
   border-radius: 2px;
   cursor: pointer;
@@ -309,13 +316,13 @@
 }
 
 .booking_page_submit_btn:hover {
-  background-color: var(--txt2);
-  border-color: var(--txt2);
+  background-color: var(--actionHover);
+  border-color: var(--actionHover);
 }
 
 .booking_page_submit_btn:active {
-  background-color: var(--txt2);
-  border-color: var(--txt2);
+  background-color: var(--actionHover);
+  border-color: var(--actionHover);
 }
 
 @media (max-width: 700px) {

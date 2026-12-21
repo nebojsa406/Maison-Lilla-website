@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useDataStore } from "../../../../store/useDataStore.js";
 import AddService from "./AddService.jsx";
-import DeleteService from "./DeleteService.jsx";
 import EditService from "./EditService.jsx";
 import styles from "./ServicesEditor.module.css";
 
-const actions = ["add", "edit", "delete"];
+const actions = ["add", "edit"];
 
 export default function ServicesEditor({ onUnsavedChangesChange }) {
   const authUser = useDataStore((state) => state.authUser);
@@ -105,14 +104,38 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
     }
   }, [selectedService, setSelectedService, updateService]);
 
-  async function handleDelete() {
+  async function handleDelete(service) {
     try {
-      await deleteService(selectedService._id);
-      setActiveAction("edit");
+      await deleteService(service._id);
+      if (
+        activeAction === "edit" &&
+        selectedService?._id === service._id
+      ) {
+        reportServiceFormChanges({ dirty: false });
+      }
       toast.success("Service deleted");
     } catch (error) {
       toast.error(error.message || "Failed to delete service");
     }
+  }
+
+  async function requestDeleteService(service) {
+    const deletingCurrentEdit =
+      activeAction === "edit" && selectedService?._id === service._id;
+    const unsavedWarning =
+      deletingCurrentEdit && serviceFormChanges.current.dirty
+        ? " Any unsaved changes to this service will also be lost."
+        : "";
+
+    if (
+      !window.confirm(
+        `Delete "${service.headline}"? This permanently removes the service and its uploaded images.${unsavedWarning}`,
+      )
+    ) {
+      return;
+    }
+
+    await handleDelete(service);
   }
 
   if (!authReady) {
@@ -186,30 +209,57 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
           ) : (
             <div className={styles.service_list}>
               {services.map((service) => (
-                <button
-                  type="button"
+                <article
                   key={service._id}
                   className={`${styles.service_card} ${
                     selectedService?._id === service._id
                       ? styles.service_card_selected
                       : ""
                   }`}
-                  onClick={async () => {
-                    if (!(await confirmServiceFormNavigation())) return;
-                    setSelectedService(service);
-                    setActiveAction("edit");
-                  }}
                 >
-                  {service.mainImage?.url ? (
-                    <img src={service.mainImage.url} alt="" />
-                  ) : (
-                    <div className={styles.image_placeholder}>No image</div>
-                  )}
-                  <span className={styles.service_card_content}>
-                    <strong>{service.headline}</strong>
-                    <span>€{service.price} · {service.time} min</span>
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    className={styles.service_card_select}
+                    aria-pressed={selectedService?._id === service._id}
+                    onClick={async () => {
+                      if (!(await confirmServiceFormNavigation())) return;
+                      setSelectedService(service);
+                      setActiveAction("edit");
+                    }}
+                  >
+                    {service.mainImage?.url ? (
+                      <img src={service.mainImage.url} alt="" />
+                    ) : (
+                      <div className={styles.image_placeholder}>No image</div>
+                    )}
+                    <span className={styles.service_card_content}>
+                      <strong>{service.headline}</strong>
+                      <span>€{service.price} · {service.time} min</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.service_delete_button}
+                    aria-label={`Delete ${service.headline}`}
+                    title={`Delete ${service.headline}`}
+                    disabled={servicesLoading}
+                    onClick={() => requestDeleteService(service)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                </article>
               ))}
             </div>
           )}
@@ -261,18 +311,6 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
               />
             ) : (
               <p className={styles.empty_selection}>Select a service to edit.</p>
-            )
-          ) : null}
-          {activeAction === "delete" ? (
-            selectedService ? (
-              <DeleteService
-                service={selectedService}
-                onDelete={handleDelete}
-                onCancel={() => setActiveAction("edit")}
-                deleting={servicesLoading}
-              />
-            ) : (
-              <p className={styles.empty_selection}>Select a service to delete.</p>
             )
           ) : null}
         </section>

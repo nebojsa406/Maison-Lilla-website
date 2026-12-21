@@ -3,12 +3,24 @@ import { Link } from "react-router-dom";
 import { useDataStore } from "../../store/useDataStore.js";
 import { getLocalDateString } from "../general/functions/generalFunctions.js";
 
-
 export default function Footer() {
-  const dateToday = getLocalDateString();
+  const dateToday = getLocalDateString()
+  const today = new Date().getDay();
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+  console.log("dateToday: ", dateToday)
+  console.log("days: ", days[today]);
   const info = useDataStore((state) => state.info);
   console.log(info);
   function Working() {
+    //for (let i ``)
     return (
       <div className={styles.footer_text_container}>
         <div>

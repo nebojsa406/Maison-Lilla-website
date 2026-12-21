@@ -242,8 +242,8 @@
 }
 
 .apc_buttons_div .btn[aria-pressed="true"] {
-  border-color: var(--border4);
-  background-color: var(--bg3);
+  border-color: var(--highlight);
+  background-color: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
   color: var(--txt1);
   box-shadow: var(--shadow1);
 }

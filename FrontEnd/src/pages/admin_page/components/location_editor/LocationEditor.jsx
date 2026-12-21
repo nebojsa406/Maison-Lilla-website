@@ -368,7 +368,7 @@ export default function LocationEditor({ onUnsavedChangesChange }) {
             {authError && <p role="alert">{authError}</p>}
             <button
               type="submit"
-              className={styles.btn}
+              className={`${styles.btn} ${styles.btn_primary}`}
               disabled={authLoading}
             >
               {authLoading ? "Signing in..." : "Sign in"}
@@ -645,7 +645,7 @@ function MainInfoEdit({
       <div className={styles.main_btns_container}>
         <button
           type="button"
-          className={styles.btn}
+          className={`${styles.btn} ${styles.btn_primary}`}
           onClick={saveLocation}
           disabled={locationsLoading}
         >
@@ -823,7 +823,7 @@ function SectionEdit({
         {isPersisted && (
           <button
             type="button"
-            className={styles.btn}
+            className={`${styles.btn} ${styles.btn_danger}`}
             onClick={() => removeSection(sectionIndex)}
           >
             Remove section
@@ -831,7 +831,7 @@ function SectionEdit({
         )}
         <button
           type="button"
-          className={styles.btn}
+          className={`${styles.btn} ${styles.btn_primary}`}
           onClick={saveLocation}
           disabled={locationsLoading}
         >

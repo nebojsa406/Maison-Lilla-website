@@ -51,9 +51,9 @@
 .booking {
   padding: 10px 22px;
   display: inline-block;
-  background-color: var(--bg3);
-  color: var(--txt1);
-  border: 1px solid var(--border4);
+  background-color: var(--action);
+  color: var(--actionText);
+  border: 1px solid var(--action);
   font-family: var(--font3);
   font-weight: 400;
   text-decoration: none;
@@ -66,8 +66,8 @@
   cursor: pointer;
 }
 .booking:hover {
-  background-color: var(--border3);
-  border-color: var(--border4);
+  background-color: var(--actionHover);
+  border-color: var(--actionHover);
   transform: translateY(-1px);
 }
 
@@ -91,7 +91,7 @@
   bottom: 2px;
   left: 0;
   height: 1px;
-  background: var(--extra2);
+  background: var(--highlight);
   content: "";
   transform: scaleX(0);
   transform-origin: left;
@@ -110,6 +110,6 @@
 
 .booking:focus-visible,
 .left:focus-visible {
-  outline: 2px solid var(--extra2);
+  outline: 2px solid var(--highlight);
   outline-offset: 4px;
 }

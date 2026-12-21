@@ -128,7 +128,7 @@
 .worktime_input:focus {
   border-color: var(--border3);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--extra2) 14%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 18%, transparent);
 }
 
 .spacer1 {
@@ -217,9 +217,32 @@
 }
 
 .preset_option_selected {
-  border-color: var(--extra2);
-  background: var(--extra2);
+  border-color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
   color: var(--txt1);
+}
+
+.preset_option:hover,
+.preset_option_selected:hover,
+.preset_option:focus-visible,
+.preset_option_selected:focus-visible {
+  border-color: var(--highlight);
+}
+
+.preset_option:focus-visible,
+.preset_option_selected:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.preset_option:hover,
+.preset_option:focus-visible {
+  background: var(--bg3);
+}
+
+.preset_option_selected:hover,
+.preset_option_selected:focus-visible {
+  background: color-mix(in srgb, var(--highlight) 38%, var(--bg2));
 }
 
 .preset_actions {
@@ -405,12 +428,24 @@
   align-self: flex-start;
   min-height: 44px;
   padding: 0 20px;
-  border: 0;
   border-radius: 7px;
-  background: var(--extra2);
-  color: var(--txt1);
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: var(--actionText);
   font: inherit;
   cursor: pointer;
+}
+
+.save_button:hover:not(:disabled) {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
+}
+
+.save_button:focus-visible,
+.add_schedule_button:focus-visible,
+.remove_schedule_button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
 
 .save_button:disabled {
@@ -430,13 +465,24 @@
 
 .add_schedule_button {
   align-self: flex-start;
-  background: var(--extra2);
-  color: var(--txt1);
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--actionText);
+}
+
+.add_schedule_button:hover:not(:disabled) {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
 }
 
 .remove_schedule_button {
   background: var(--bg1);
   color: var(--txt1);
+}
+
+.remove_schedule_button:hover {
+  border-color: var(--border3);
+  background: var(--bg3);
 }
 
 .status_message {

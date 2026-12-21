@@ -125,7 +125,7 @@
 
 .sub_img_add:hover {
   border-color: var(--border3);
-  background: #f1efeb;
+  background: var(--bg3);
 }
 
 .main_img_upload {
@@ -134,15 +134,23 @@
   bottom: 12px;
   left: 50%;
   padding: 9px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--action);
   border-radius: 999px;
-  background: rgba(41, 41, 41, 0.82);
-  color: var(--txt1);
+  background: var(--action);
+  color: var(--actionText);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transform: translateX(-50%);
   white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.main_img_upload:hover {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
 }
 
 .image_remove {
@@ -158,7 +166,7 @@
   border: 0;
   border-radius: 50%;
   background: rgba(41, 41, 41, 0.84);
-  color: var(--txt1);
+  color: #FFFFFF;
   font-size: 21px;
   line-height: 1;
   cursor: pointer;
@@ -172,13 +180,13 @@
 .image_remove:focus-visible,
 .main_img_upload:focus-within,
 .sub_img_add:focus-within {
-  outline: 2px solid var(--border3);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 
 .sub_img_add:hover {
   border-color: var(--border3);
-  background: #f1efeb;
+  background: var(--bg3);
 }
 
 .img {
@@ -236,7 +244,7 @@
   border: 1px solid var(--border2);
   border-radius: 7px;
   background: var(--bg1);
-  color: var(--txt1);
+  color: #FFFFFF;
   font: inherit;
   font-size: 14px;
   transition:
@@ -260,7 +268,7 @@
 .long_info:focus {
   border-color: var(--border3);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--extra2) 14%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 18%, transparent);
 }
 
 .spacer1 {
@@ -310,7 +318,7 @@
 .section_btn:focus-visible,
 .sub_img_add:focus-visible,
 .btn:focus-visible {
-  outline: 2px solid var(--border3);
+  outline: 2px solid var(--highlight);
   outline-offset: 3px;
 }
 
@@ -355,6 +363,34 @@
 .btn:hover {
   border-color: var(--border3);
   background: var(--bg3);
+}
+
+.btn_primary {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--actionText);
+}
+
+.btn_primary:hover:not(:disabled) {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
+}
+
+.btn_primary:focus-visible,
+.btn_danger:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.btn_danger {
+  border-color: var(--error);
+  background: var(--bg2);
+  color: var(--error);
+}
+
+.btn_danger:hover:not(:disabled) {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, var(--bg2));
 }
 
 @media (max-width: 760px) {

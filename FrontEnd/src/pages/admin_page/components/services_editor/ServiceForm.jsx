@@ -148,69 +148,6 @@ export default function ServiceForm({
         </div>
       </div>
 
-      <div className={styles.field_grid}>
-        <label>
-          Service name
-          <input
-            required
-            maxLength={120}
-            value={draft.headline}
-            onChange={(event) => updateField("headline", event.target.value)}
-          />
-        </label>
-        <label>
-          Price (€)
-          <input
-            required
-            type="number"
-            min="0"
-            step="0.01"
-            value={draft.price}
-            onChange={(event) => updateField("price", event.target.value)}
-          />
-        </label>
-        <label>
-          Duration (minutes)
-          <input
-            required
-            type="number"
-            min="1"
-            step="1"
-            value={draft.time}
-            onChange={(event) => updateField("time", event.target.value)}
-          />
-        </label>
-        <label className={styles.full_width}>
-          Short description
-          <textarea
-            rows={3}
-            maxLength={300}
-            value={draft.shortDescription}
-            onChange={(event) =>
-              updateField("shortDescription", event.target.value)
-            }
-          />
-        </label>
-        <label className={styles.full_width}>
-          Full description
-          <textarea
-            rows={6}
-            value={draft.longDescription}
-            onChange={(event) =>
-              updateField("longDescription", event.target.value)
-            }
-          />
-        </label>
-        <label className={styles.full_width}>
-          Additional information
-          <textarea
-            rows={3}
-            value={draft.extra}
-            onChange={(event) => updateField("extra", event.target.value)}
-          />
-        </label>
-      </div>
-
       <div className={styles.gallery_section}>
         <div>
           <h3>Gallery images</h3>
@@ -281,6 +218,69 @@ export default function ServiceForm({
             <p className={styles.no_images}>No gallery images yet.</p>
           )}
         </div>
+      </div>
+
+      <div className={styles.field_grid}>
+        <label>
+          Service name
+          <input
+            required
+            maxLength={120}
+            value={draft.headline}
+            onChange={(event) => updateField("headline", event.target.value)}
+          />
+        </label>
+        <label>
+          Price (€)
+          <input
+            required
+            type="number"
+            min="0"
+            step="0.01"
+            value={draft.price}
+            onChange={(event) => updateField("price", event.target.value)}
+          />
+        </label>
+        <label>
+          Duration (minutes)
+          <input
+            required
+            type="number"
+            min="1"
+            step="1"
+            value={draft.time}
+            onChange={(event) => updateField("time", event.target.value)}
+          />
+        </label>
+        <label className={styles.full_width}>
+          Short description
+          <textarea
+            rows={3}
+            maxLength={300}
+            value={draft.shortDescription}
+            onChange={(event) =>
+              updateField("shortDescription", event.target.value)
+            }
+          />
+        </label>
+        <label className={styles.full_width}>
+          Full description
+          <textarea
+            rows={6}
+            value={draft.longDescription}
+            onChange={(event) =>
+              updateField("longDescription", event.target.value)
+            }
+          />
+        </label>
+        <label className={styles.full_width}>
+          Additional information
+          <textarea
+            rows={3}
+            value={draft.extra}
+            onChange={(event) => updateField("extra", event.target.value)}
+          />
+        </label>
       </div>
 
       <div className={styles.form_actions}>

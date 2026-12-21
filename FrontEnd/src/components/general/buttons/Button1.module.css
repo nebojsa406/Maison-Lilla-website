@@ -16,21 +16,26 @@
     color 0.18s ease;
 }
 
-.button:hover,
-.button:focus-visible {
+.button:hover {
   border-color: var(--border3);
-  background-color: #f1efeb;
-  outline: none;
+  background-color: var(--bg3);
+}
+
+.button:focus-visible {
+  border-color: var(--highlight);
+  background-color: var(--bg3);
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
 
 .button_active {
-  border-color: var(--extra2);
-  background-color: var(--extra2);
+  border-color: var(--highlight);
+  background-color: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
   color: var(--txt1);
 }
 
 .button_active:hover,
 .button_active:focus-visible {
-  border-color: #454545;
-  background-color: #454545;
+  border-color: var(--highlight);
+  background-color: color-mix(in srgb, var(--highlight) 38%, var(--bg2));
 }

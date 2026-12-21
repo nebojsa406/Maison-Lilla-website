@@ -85,25 +85,76 @@
 
 .service_card {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
   padding: 8px;
   border: 1px solid var(--border1);
   border-radius: 9px;
   background: var(--bg1);
   color: inherit;
+}
+
+.service_card_select {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.service_card_selected {
-  border-color: var(--border3);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--extra2) 14%, transparent);
+.service_card_select:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
 
-.service_card > img,
+.service_delete_button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--error);
+  border-radius: 50%;
+  background: var(--bg2);
+  color: var(--error);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.service_delete_button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 12%, var(--bg2));
+}
+
+.service_delete_button:focus-visible {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.service_delete_button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.service_card_selected {
+  border-color: var(--border3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--highlight) 18%, transparent);
+}
+
+.service_card_select > img,
 .image_placeholder {
   width: 68px;
   height: 62px;
@@ -162,17 +213,65 @@
   cursor: pointer;
 }
 
-.action_tab_active,
-.action_button_primary {
-  border-color: var(--extra2);
-  background: var(--extra2);
+.action_tab_active {
+  border-color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
   color: var(--txt1);
+}
+
+.action_button_primary {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--actionText);
 }
 
 .action_button_danger {
   border-color: var(--error);
   background: var(--error);
-  color: var(--txt1);
+  color: var(--txtInverse);
+}
+
+.action_tab:hover,
+.action_button:hover:not(:disabled) {
+  border-color: var(--highlight);
+}
+
+.action_tab:focus-visible,
+.action_button:focus-visible {
+  border-color: var(--highlight);
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.action_tab:hover:not(.action_tab_active),
+.action_button:not(.action_button_primary):not(.action_button_danger):hover:not(:disabled) {
+  background: var(--bg3);
+}
+
+.action_tab_active:hover,
+.action_tab_active:focus-visible {
+  background: color-mix(in srgb, var(--highlight) 38%, var(--bg2));
+}
+
+.action_button_primary:hover:not(:disabled) {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
+}
+
+.action_button_danger:hover:not(:disabled) {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 88%, var(--bg2));
+}
+
+.login_form .action_button {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--actionText);
+}
+
+.login_form .action_button:hover:not(:disabled) {
+  border-color: var(--actionHover);
+  background: var(--actionHover);
 }
 
 .action_button:disabled {
