@@ -66,10 +66,6 @@ const deleteImages = async (images = []) => {
 const getAllImages = (location) => {
   const images = [];
 
-  if (location.mainImage?.publicId) {
-    images.push(location.mainImage);
-  }
-
   if (location.mainImagePublicId) {
     images.push({
       publicId: location.mainImagePublicId,
@@ -81,10 +77,6 @@ const getAllImages = (location) => {
   }
 
   for (const section of location.section || []) {
-    if (section.mainImage?.publicId) {
-      images.push(section.mainImage);
-    }
-
     if (section.mainImagePublicId) {
       images.push({
         publicId: section.mainImagePublicId,
@@ -115,7 +107,6 @@ exports.createLocation = async (req, res) => {
 
         uploaded.push(image);
 
-        location.mainImage = image;
         location.mainImageUrl = image.url;
         location.mainImagePublicId = image.publicId;
       }
@@ -138,7 +129,6 @@ exports.createLocation = async (req, res) => {
           const image = await uploadImage(mainFile);
           uploaded.push(image);
 
-          location.section[i].mainImage = image;
           location.section[i].mainImageUrl = image.url;
           location.section[i].mainImagePublicId = image.publicId;
         }
@@ -254,7 +244,6 @@ exports.updateLocation = async (req, res) => {
 
         uploaded.push(image);
 
-        location.mainImage = image;
         location.mainImageUrl = image.url;
         location.mainImagePublicId = image.publicId;
       }
@@ -278,7 +267,6 @@ exports.updateLocation = async (req, res) => {
           const image = await uploadImage(mainFile);
           uploaded.push(image);
 
-          location.section[i].mainImage = image;
           location.section[i].mainImageUrl = image.url;
           location.section[i].mainImagePublicId = image.publicId;
         }
@@ -387,9 +375,8 @@ exports.removeImage = async (req, res) => {
 
     if (
       imageType === "mainImage" &&
-      location.mainImage?.publicId === publicId
+      location.mainImagePublicId === publicId
     ) {
-      location.mainImage = { url: "", publicId: "" };
       location.mainImageUrl = "";
       location.mainImagePublicId = "";
       removed = true;
@@ -410,12 +397,8 @@ exports.removeImage = async (req, res) => {
 
       if (
         imageType === "sectionMain" &&
-        (
-          section.mainImage?.publicId === publicId ||
-          section.mainImagePublicId === publicId
-        )
+        section.mainImagePublicId === publicId
       ) {
-        section.mainImage = { url: "", publicId: "" };
         section.mainImageUrl = "";
         section.mainImagePublicId = "";
         removed = true;

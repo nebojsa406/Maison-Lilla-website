@@ -13,8 +13,10 @@ const emptyLocation = {
     street: "",
     city: "",
     postal: "",
+    mapLink: "",
   },
-  mainImage: { url: "", publicId: "" },
+  mainImageUrl: "",
+  mainImagePublicId: "",
   images: [],
   section: [],
   extra: "",
@@ -33,12 +35,10 @@ function cloneLocation(location) {
 }
 
 function getMainImage(location) {
-  if (location?.mainImage?.url) return location.mainImage.url;
   return location?.mainImageUrl || "";
 }
 
 function getSectionMainImage(section) {
-  if (section?.mainImage?.url) return section.mainImage.url;
   return section?.mainImageUrl || "";
 }
 
@@ -220,7 +220,6 @@ export default function LocationEditor({ onUnsavedChangesChange }) {
           subTitle: "",
           shortDescription: "",
           longDescription: "",
-          mainImage: { url: "", publicId: "" },
           mainImageUrl: "",
           mainImagePublicId: "",
           images: [],
@@ -300,7 +299,6 @@ export default function LocationEditor({ onUnsavedChangesChange }) {
 
   const clearMainImage = () => {
     setMainImageFile(null);
-    updateField("mainImage", { url: "", publicId: "" });
     updateField("mainImageUrl", "");
     updateField("mainImagePublicId", "");
   };
@@ -311,7 +309,6 @@ export default function LocationEditor({ onUnsavedChangesChange }) {
       delete next[index];
       return next;
     });
-    updateSection(index, "mainImage", { url: "", publicId: "" });
     updateSection(index, "mainImageUrl", "");
     updateSection(index, "mainImagePublicId", "");
   };
@@ -611,6 +608,17 @@ function MainInfoEdit({
               value={draft.location?.postal || ""}
               onChange={(event) =>
                 updateLocationField("postal", event.target.value)
+              }
+            />
+          </label>
+          <label>
+            Google Maps link
+            <input
+              className={styles.short_info}
+              type="url"
+              value={draft.location?.mapLink || ""}
+              onChange={(event) =>
+                updateLocationField("mapLink", event.target.value)
               }
             />
           </label>
