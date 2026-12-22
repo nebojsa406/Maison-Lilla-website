@@ -1,10 +1,37 @@
 .servicePage {
+  box-sizing: border-box;
   color: var(--txt2);
-  padding-top: 100px;
+  padding: 100px 0 56px;
   min-height: 100vh;
   width: 100%;
-
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 20px;
+}
+
+.gallery_container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: min(1440px, calc(100% - 40px));
+}
+
+@media (max-width: 1200px) {
+  .gallery_container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .gallery_container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .gallery_container {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(400px, calc(100% - 32px));
+  }
 }

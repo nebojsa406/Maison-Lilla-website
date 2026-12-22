@@ -327,6 +327,8 @@
 
 @media (max-width: 700px) {
   .booking_page {
+    --site-header-height: 88px;
+
     padding: calc(var(--site-header-height) + 32px) 1.25rem 40px;
   }
 

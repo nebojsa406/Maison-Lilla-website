@@ -1,7 +1,8 @@
 import styles from "./Header.module.css";
 
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useDataStore } from "../../store/useDataStore.js";
+import logo from "../../assets/maison-lilla-logo.svg";
 
 export function Header() {
   const authReady = useDataStore((state) => state.authReady);
@@ -9,32 +10,34 @@ export function Header() {
 
   return (
     <header className={styles.header}>
-      <Link className={styles.left} to="/">
-        HOME
-      </Link>
-
-      <div className={styles.mid}>
-        <Link className={styles.link} to="/location">
-          Location
-        </Link>
-        <Link className={styles.link} to="/gallery">
-          Gallery
-        </Link>
-        <Link className={styles.link} to="/services">
-          Services
+      <div className={styles.headerContent}>
+        <Link className={styles.left} to="/" aria-label="Maison Lilla home">
+          <img className={styles.logo} src={logo} alt="" />
         </Link>
 
-        {authReady && authUser && (
-          <Link className={styles.link} to="/admin">
-            Admin
+        <nav className={styles.mid} aria-label="Main navigation">
+          <NavLink className={styles.link} to="/location">
+            Location
+          </NavLink>
+          <NavLink className={styles.link} to="/gallery">
+            Gallery
+          </NavLink>
+          <NavLink className={styles.link} to="/services">
+            Services
+          </NavLink>
+
+          {authReady && authUser && (
+            <NavLink className={styles.link} to="/admin">
+              Admin
+            </NavLink>
+          )}
+        </nav>
+
+        <div className={styles.right}>
+          <Link className={styles.booking} to="/booking">
+            Booking
           </Link>
-        )}
-      </div>
-
-      <div className={styles.right}>
-        <Link className={styles.booking} to="/booking">
-          Booking
-        </Link>
+        </div>
       </div>
     </header>
   );
