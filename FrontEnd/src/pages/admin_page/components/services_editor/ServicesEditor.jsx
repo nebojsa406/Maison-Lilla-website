@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useDataStore } from "../../../../store/useDataStore.js";
-import AddService from "./AddService.jsx";
-import EditService from "./EditService.jsx";
+import ServiceForm from "./ServiceForm.jsx";
 import styles from "./ServicesEditor.module.css";
 
-const actions = ["add", "edit"];
+function getOfferings(serviceList) {
+  if (Array.isArray(serviceList.services)) return serviceList.services;
+  return serviceList.headline ? [serviceList] : [];
+}
 
 export default function ServicesEditor({ onUnsavedChangesChange }) {
   const authUser = useDataStore((state) => state.authUser);
@@ -16,25 +18,48 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
   const refreshSession = useDataStore((state) => state.refreshSession);
   const logoutUser = useDataStore((state) => state.logoutUser);
   const services = useDataStore((state) => state.services);
-  const selectedService = useDataStore((state) => state.selectedService);
+  const selectedServiceList = useDataStore((state) => state.selectedService);
   const servicesLoading = useDataStore((state) => state.servicesLoading);
   const fetchServices = useDataStore((state) => state.fetchServices);
-  const createService = useDataStore((state) => state.createService);
   const updateService = useDataStore((state) => state.updateService);
-  const deleteService = useDataStore((state) => state.deleteService);
-  const setSelectedService = useDataStore((state) => state.setSelectedService);
+  const setSelectedServiceList = useDataStore((state) => state.setSelectedService);
 
-  const [activeAction, setActiveAction] = useState("edit");
+  const [activeOffering, setActiveOffering] = useState(null);
   const serviceFormChanges = useRef({ dirty: false });
+  const newOfferingCounter = useRef(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const selectedOfferings = useMemo(
+    () =>
+      selectedServiceList
+        ? getOfferings(selectedServiceList)
+        : [],
+    [selectedServiceList],
+  );
+  const activeOfferingForList = useMemo(() => {
+    if (
+      activeOffering?.parentId === selectedServiceList?._id &&
+      (activeOffering.mode === "add" ||
+        selectedOfferings[activeOffering.index]?._id ===
+          activeOffering.offeringId)
+    ) {
+      return activeOffering;
+    }
+    if (!selectedServiceList || selectedOfferings.length === 0) return null;
+    return {
+      parentId: selectedServiceList._id,
+      offeringId: selectedOfferings[0]._id,
+      index: 0,
+      mode: "edit",
+    };
+  }, [activeOffering, selectedOfferings, selectedServiceList]);
 
   const reportServiceFormChanges = useCallback((changeState) => {
     serviceFormChanges.current = changeState;
     onUnsavedChangesChange?.(changeState);
   }, [onUnsavedChangesChange]);
 
-  async function confirmServiceFormNavigation() {
+  async function confirmOfferingNavigation() {
     const changeState = serviceFormChanges.current;
     if (!changeState.dirty) return true;
 
@@ -74,68 +99,121 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
     }
   }
 
-  const handleCreate = useCallback(async (service, files) => {
-    try {
-      const created = await createService(service, files);
-      setSelectedService(created);
-      reportServiceFormChanges({ dirty: false });
-      setActiveAction("edit");
-      toast.success("Service created");
-      return created;
-    } catch (error) {
-      toast.error(error.message || "Failed to create service");
-      return false;
-    }
-  }, [createService, reportServiceFormChanges, setSelectedService]);
-
-  const handleUpdate = useCallback(async (service, files) => {
-    try {
-      const updated = await updateService(
-        selectedService._id,
-        service,
-        files,
-      );
-      setSelectedService(updated);
-      toast.success("Service updated");
-      return updated;
-    } catch (error) {
-      toast.error(error.message || "Failed to update service");
-      return false;
-    }
-  }, [selectedService, setSelectedService, updateService]);
-
-  async function handleDelete(service) {
-    try {
-      await deleteService(service._id);
-      if (
-        activeAction === "edit" &&
-        selectedService?._id === service._id
-      ) {
-        reportServiceFormChanges({ dirty: false });
-      }
-      toast.success("Service deleted");
-    } catch (error) {
-      toast.error(error.message || "Failed to delete service");
-    }
+  async function selectOffering(serviceList, offering, index) {
+    if (!(await confirmOfferingNavigation())) return;
+    const latestList =
+      useDataStore
+        .getState()
+        .services.find((item) => item._id === serviceList._id) || serviceList;
+    const latestOfferings = getOfferings(latestList);
+    const latestIndex = offering._id
+      ? latestOfferings.findIndex((item) => item._id === offering._id)
+      : -1;
+    const offeringIndex = latestIndex >= 0 ? latestIndex : index;
+    setSelectedServiceList(latestList);
+    setActiveOffering({
+      parentId: latestList._id,
+      offeringId: latestOfferings[offeringIndex]?._id || offering._id,
+      index: offeringIndex,
+      mode: "edit",
+    });
   }
 
-  async function requestDeleteService(service) {
-    const deletingCurrentEdit =
-      activeAction === "edit" && selectedService?._id === service._id;
-    const unsavedWarning =
-      deletingCurrentEdit && serviceFormChanges.current.dirty
-        ? " Any unsaved changes to this service will also be lost."
-        : "";
+  async function startAddingOffering(serviceList) {
+    if (!(await confirmOfferingNavigation())) return;
+    const latestList =
+      useDataStore
+        .getState()
+        .services.find((item) => item._id === serviceList._id) || serviceList;
+    setSelectedServiceList(latestList);
+    setActiveOffering({
+      parentId: latestList._id,
+      index: getOfferings(latestList).length,
+      mode: "add",
+      draftKey: `new-${++newOfferingCounter.current}`,
+    });
+  }
 
-    if (
-      !window.confirm(
-        `Delete "${service.title || service.headline}"? This permanently removes the service collection and its uploaded images.${unsavedWarning}`,
-      )
-    ) {
+  const handleSaveOffering = useCallback(async (offering, files) => {
+    if (!selectedServiceList || !activeOfferingForList) {
+      throw new Error("Select a service list before saving an offering");
+    }
+
+    const currentOfferings = getOfferings(selectedServiceList);
+    const index =
+      activeOfferingForList.mode === "add"
+        ? currentOfferings.length
+        : activeOfferingForList.index;
+    const nextOfferings =
+      activeOfferingForList.mode === "add"
+        ? [...currentOfferings, offering]
+        : currentOfferings.map((item, itemIndex) =>
+            itemIndex === index ? offering : item,
+          );
+    const updated = await updateService(
+      selectedServiceList._id,
+      { services: nextOfferings },
+      files,
+    );
+    const savedOffering = updated.services[index];
+    setSelectedServiceList(updated);
+    setActiveOffering({
+      parentId: updated._id,
+      offeringId: savedOffering?._id,
+      index,
+      mode: "edit",
+    });
+    toast.success(
+      activeOfferingForList.mode === "add" ? "Service added" : "Service updated",
+    );
+    return updated;
+  }, [
+    activeOfferingForList,
+    selectedServiceList,
+    setSelectedServiceList,
+    updateService,
+  ]);
+
+  async function handleDeleteOffering() {
+    if (!selectedServiceList || !activeOfferingForList) return;
+    const offering = getOfferings(selectedServiceList)[activeOfferingForList.index];
+    if (!offering) return;
+    const unsavedWarning = serviceFormChanges.current.dirty
+      ? " Unsaved edits to this service will be discarded."
+      : "";
+    if (!window.confirm(`Remove "${offering.headline}" from this service list?${unsavedWarning}`)) {
       return;
     }
 
-    await handleDelete(service);
+    try {
+      const nextOfferings = getOfferings(selectedServiceList).filter(
+        (_, index) => index !== activeOfferingForList.index,
+      );
+      const updated = await updateService(
+        selectedServiceList._id,
+        { services: nextOfferings },
+      );
+      const nextIndex = Math.min(
+        activeOfferingForList.index,
+        nextOfferings.length - 1,
+      );
+      const nextOffering = nextIndex >= 0 ? updated.services[nextIndex] : null;
+      setSelectedServiceList(updated);
+      setActiveOffering(
+        nextOffering
+          ? {
+              parentId: updated._id,
+              offeringId: nextOffering._id,
+              index: nextIndex,
+              mode: "edit",
+            }
+          : null,
+      );
+      reportServiceFormChanges({ dirty: false });
+      toast.success("Service removed");
+    } catch (error) {
+      toast.error(error.message || "Failed to remove service");
+    }
   }
 
   if (!authReady) {
@@ -188,131 +266,126 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
     );
   }
 
+  const selectedOffering =
+    activeOfferingForList?.mode === "edit"
+      ? selectedOfferings[activeOfferingForList.index]
+      : null;
+  const offeringCount = services.reduce(
+    (count, serviceList) => count + getOfferings(serviceList).length,
+    0,
+  );
+
   return (
     <div className={styles.editor}>
       <header className={styles.header}>
         <p>ADMINISTRATION</p>
-        <h1>Manage services</h1>
-        <span>Add, edit, or remove service collections, bookable services, and their images.</span>
+        <h1>Manage bookable services</h1>
+        <span>Add and update offerings inside an existing service list.</span>
       </header>
 
       <div className={styles.workspace}>
         <section className={styles.service_list_panel}>
           <div className={styles.panel_heading}>
             <h2>Services</h2>
-            <span>{services.length}</span>
+            <span>{offeringCount}</span>
           </div>
           {servicesLoading && services.length === 0 ? (
             <p className={styles.muted}>Loading services...</p>
           ) : services.length === 0 ? (
-            <p className={styles.muted}>No services yet. Add your first service.</p>
+            <p className={styles.muted}>
+              No service list exists yet. Add the initial list before managing
+              its offerings.
+            </p>
           ) : (
-            <div className={styles.service_list}>
-              {services.map((service) => (
-                <article
-                  key={service._id}
-                  className={`${styles.service_card} ${
-                    selectedService?._id === service._id
-                      ? styles.service_card_selected
-                      : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    className={styles.service_card_select}
-                    aria-pressed={selectedService?._id === service._id}
-                    onClick={async () => {
-                      if (!(await confirmServiceFormNavigation())) return;
-                      setSelectedService(service);
-                      setActiveAction("edit");
-                    }}
-                  >
-                    {service.mainImageUrl || service.mainImage?.url ? (
-                    <img src={service.mainImageUrl || service.mainImage.url} alt="" />
+            <div className={styles.service_groups}>
+              {services.map((serviceList) => {
+                const offerings = getOfferings(serviceList);
+                return (
+                  <section className={styles.service_group} key={serviceList._id}>
+                    <div className={styles.service_group_heading}>
+                      <h3>{serviceList.title || "Services"}</h3>
+                      <button
+                        type="button"
+                        className={styles.add_offering_button}
+                        disabled={servicesLoading}
+                        onClick={() => startAddingOffering(serviceList)}
+                      >
+                        Add service
+                      </button>
+                    </div>
+                    {offerings.length === 0 ? (
+                      <p className={styles.muted}>No services in this list.</p>
                     ) : (
-                      <div className={styles.image_placeholder}>No image</div>
+                      <div className={styles.service_list}>
+                        {offerings.map((offering, index) => {
+                          const isSelected =
+                            activeOfferingForList?.parentId === serviceList._id &&
+                            activeOfferingForList?.mode === "edit" &&
+                            activeOfferingForList?.index === index;
+                          return (
+                            <article
+                              className={`${styles.service_card} ${
+                                isSelected ? styles.service_card_selected : ""
+                              }`}
+                              key={offering._id || `${offering.headline}-${index}`}
+                            >
+                              <button
+                                type="button"
+                                className={styles.service_card_select}
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                  selectOffering(serviceList, offering, index)
+                                }
+                              >
+                                {offering.mainImage?.url ? (
+                                  <img src={offering.mainImage.url} alt="" />
+                                ) : (
+                                  <div className={styles.image_placeholder}>
+                                    No image
+                                  </div>
+                                )}
+                                <span className={styles.service_card_content}>
+                                  <strong>{offering.headline}</strong>
+                                  <span>
+                                    €{offering.price} · {offering.time} min
+                                  </span>
+                                </span>
+                              </button>
+                            </article>
+                          );
+                        })}
+                      </div>
                     )}
-                    <span className={styles.service_card_content}>
-                      <strong>{service.title || service.headline}</strong>
-                      <span>{service.services?.length || (service.headline ? 1 : 0)} bookable services</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.service_delete_button}
-                    aria-label={`Delete ${service.title || service.headline}`}
-                    title={`Delete ${service.title || service.headline}`}
-                    disabled={servicesLoading}
-                    onClick={() => requestDeleteService(service)}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-                    </svg>
-                  </button>
-                </article>
-              ))}
+                  </section>
+                );
+              })}
             </div>
           )}
         </section>
 
         <section className={styles.editor_panel}>
-          <div className={styles.action_tabs} role="tablist" aria-label="Service actions">
-            {actions.map((action) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeAction === action}
-                className={`${styles.action_tab} ${
-                  activeAction === action ? styles.action_tab_active : ""
-                }`}
-                key={action}
-                onClick={async () => {
-                  if (action === activeAction) return;
-                  if (await confirmServiceFormNavigation()) {
-                    setActiveAction(action);
-                  }
-                }}
-              >
-                {action}
-              </button>
-            ))}
-          </div>
-
-          {activeAction === "add" ? (
-            <AddService
-              onCreate={handleCreate}
+          {selectedServiceList && activeOfferingForList ? (
+            <ServiceForm
+              key={`${activeOfferingForList.parentId}-${activeOfferingForList.mode}-${activeOfferingForList.offeringId || activeOfferingForList.draftKey}`}
+              initialOffering={selectedOffering || {}}
+              offeringIndex={activeOfferingForList.index}
+              isNew={activeOfferingForList.mode === "add"}
+              onSubmit={handleSaveOffering}
+              onDelete={
+                activeOfferingForList.mode === "edit"
+                  ? handleDeleteOffering
+                  : undefined
+              }
               saving={servicesLoading}
-              onCancel={async () => {
-                if (await confirmServiceFormNavigation()) {
-                  setActiveAction("edit");
-                }
-              }}
               onUnsavedChangesChange={reportServiceFormChanges}
             />
-          ) : null}
-          {activeAction === "edit" ? (
-            selectedService ? (
-              <EditService
-                key={selectedService._id}
-                service={selectedService}
-                onUpdate={handleUpdate}
-                saving={servicesLoading}
-                onUnsavedChangesChange={reportServiceFormChanges}
-              />
-            ) : (
-              <p className={styles.empty_selection}>Select a service to edit.</p>
-            )
-          ) : null}
+          ) : (
+            <p className={styles.empty_selection}>
+              {servicesLoading
+                ? "Loading services..."
+                : "Select a service or add one to an existing list."}
+            </p>
+          )}
         </section>
       </div>
     </div>

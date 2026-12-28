@@ -1,9 +1,7 @@
 import { useRef } from "react";
-import { useOutletContext } from "react-router-dom";
 import styles from "./GalleryComponent.module.css";
 
-export default function GalleryComponent() {
-  const { services: _servicesData } = useOutletContext();
+export default function GalleryComponent({ service }) {
   const galleryRef = useRef(null);
 
   function scrollGallery(direction) {
@@ -18,11 +16,8 @@ export default function GalleryComponent() {
 
   return (
     <div className={styles.gallery_component}>
-      <h1>Hair Cut </h1>
-      <h3>
-        short description about the haircut, placeholder for later, just filling
-        space.
-      </h3>
+      <h1>{service.headline} </h1>
+      <h3>{service.shortDescription}</h3>
       <div className={styles.gallery_wrapper}>
         <button
           className={`${styles.arrow} ${styles.previous}`}

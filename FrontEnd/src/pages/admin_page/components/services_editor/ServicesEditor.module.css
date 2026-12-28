@@ -78,6 +78,68 @@
   font-size: 13px;
 }
 
+.service_groups {
+  display: grid;
+  gap: 18px;
+}
+
+.service_group {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border1);
+}
+
+.service_group:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.service_group_heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.service_group_heading h3 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--txt2);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add_offering_button {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--border2);
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--txt1);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.add_offering_button:hover:not(:disabled) {
+  border-color: var(--highlight);
+  background: var(--bg3);
+}
+
+.add_offering_button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.add_offering_button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .service_list {
   display: grid;
   gap: 10px;
@@ -85,9 +147,7 @@
 
 .service_card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   padding: 8px;
   border: 1px solid var(--border1);
@@ -116,37 +176,6 @@
 .service_card_select:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
-}
-
-.service_delete_button {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid var(--error);
-  border-radius: 50%;
-  background: var(--bg2);
-  color: var(--error);
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.service_delete_button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--error) 12%, var(--bg2));
-}
-
-.service_delete_button:focus-visible {
-  outline: 2px solid var(--error);
-  outline-offset: 2px;
-}
-
-.service_delete_button:disabled {
-  cursor: wait;
-  opacity: 0.6;
 }
 
 .service_card_selected {
@@ -190,15 +219,6 @@
   font-size: 13px;
 }
 
-.action_tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border1);
-}
-
-.action_tab,
 .action_button {
   min-height: 42px;
   padding: 9px 20px;
@@ -213,12 +233,6 @@
   cursor: pointer;
 }
 
-.action_tab_active {
-  border-color: var(--highlight);
-  background: color-mix(in srgb, var(--highlight) 30%, var(--bg2));
-  color: var(--txt1);
-}
-
 .action_button_primary {
   border-color: var(--action);
   background: var(--action);
@@ -231,26 +245,18 @@
   color: var(--txtInverse);
 }
 
-.action_tab:hover,
 .action_button:hover:not(:disabled) {
   border-color: var(--highlight);
 }
 
-.action_tab:focus-visible,
 .action_button:focus-visible {
   border-color: var(--highlight);
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 
-.action_tab:hover:not(.action_tab_active),
 .action_button:not(.action_button_primary):not(.action_button_danger):hover:not(:disabled) {
   background: var(--bg3);
-}
-
-.action_tab_active:hover,
-.action_tab_active:focus-visible {
-  background: color-mix(in srgb, var(--highlight) 38%, var(--bg2));
 }
 
 .action_button_primary:hover:not(:disabled) {
@@ -342,12 +348,4 @@
     padding: 16px;
   }
 
-  .action_tabs {
-    gap: 5px;
-  }
-
-  .action_tab {
-    flex: 1;
-    padding: 8px;
-  }
 }

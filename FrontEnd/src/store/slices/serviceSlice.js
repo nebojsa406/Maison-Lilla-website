@@ -4,21 +4,16 @@ import {
   readResponse,
 } from "../api.js";
 
-function createServiceFormData(service, files = {}) {
+function createServiceUpdateFormData(service, files = {}) {
   const formData = new FormData();
-  const payload = { ...service };
-  delete payload._id;
-  delete payload.__v;
-  payload.services = (payload.services || []).map((item) => {
-    const { _draftKey, ...offering } = item;
-    return offering;
-  });
+  const payload = {
+    services: (service.services || []).map((item) => {
+      const { _draftKey, ...offering } = item;
+      return offering;
+    }),
+  };
   formData.append("data", JSON.stringify(payload));
 
-  if (files.mainImage) formData.append("mainImage", files.mainImage);
-  for (const file of files.galleryImages || []) {
-    formData.append("categoryImages", file);
-  }
   for (const upload of files.serviceImages || []) {
     formData.append(upload.fieldName, upload.file);
   }
@@ -41,33 +36,15 @@ export const createServiceSlice = (set, get) => ({
         await fetch(`${getApiUrl()}/services`, { credentials: "include" }),
       );
       const services = Array.isArray(data) ? data : data?.services || [];
-      set({ services, servicesLoading: false });
-      return services;
-    } catch (error) {
-      set({ servicesLoading: false, servicesError: error.message });
-      throw error;
-    }
-  },
-
-  createService: async (service, files = {}, accessToken) => {
-    set({ servicesLoading: true, servicesError: null });
-    try {
-      const data = await createAuthenticatedRequest(
-        `${getApiUrl()}/services`,
-        {
-          method: "POST",
-          credentials: "include",
-          body: createServiceFormData(service, files),
-        },
-        accessToken || get().accessToken,
-        get,
-      );
       set((state) => ({
-        services: [data, ...state.services],
-        selectedService: data,
+        services,
+        selectedService:
+          services.find((service) => service._id === state.selectedService?._id) ||
+          services[0] ||
+          null,
         servicesLoading: false,
       }));
-      return data;
+      return services;
     } catch (error) {
       set({ servicesLoading: false, servicesError: error.message });
       throw error;
@@ -83,7 +60,7 @@ export const createServiceSlice = (set, get) => ({
         {
           method: "PUT",
           credentials: "include",
-          body: createServiceFormData(service, files),
+          body: createServiceUpdateFormData(service, files),
         },
         accessToken || get().accessToken,
         get,
@@ -96,28 +73,6 @@ export const createServiceSlice = (set, get) => ({
         servicesLoading: false,
       }));
       return data;
-    } catch (error) {
-      set({ servicesLoading: false, servicesError: error.message });
-      throw error;
-    }
-  },
-
-  deleteService: async (id, accessToken) => {
-    if (!id) throw new Error("Service id is required");
-    set({ servicesLoading: true, servicesError: null });
-    try {
-      await createAuthenticatedRequest(
-        `${getApiUrl()}/services/${encodeURIComponent(id)}`,
-        { method: "DELETE", credentials: "include" },
-        accessToken || get().accessToken,
-        get,
-      );
-      set((state) => ({
-        services: state.services.filter((item) => item._id !== id),
-        selectedService:
-          state.selectedService?._id === id ? null : state.selectedService,
-        servicesLoading: false,
-      }));
     } catch (error) {
       set({ servicesLoading: false, servicesError: error.message });
       throw error;
