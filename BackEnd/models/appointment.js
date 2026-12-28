@@ -6,6 +6,7 @@ const appointmentSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true },
     email: { type: String, required: false, trim: true, lowercase: true },
     service: { type: String, required: true, trim: true },
+    serviceDuration: { type: Number, required: true, min: 1, default: 30 },
     date: { type: Date, required: true },
     time: { type: String, required: true },
     details: { type: String, required: false, trim: true, default: "" },

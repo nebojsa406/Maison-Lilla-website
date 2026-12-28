@@ -137,21 +137,29 @@
 }
 
 .service_meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+  color: var(--txt1);
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
-.service_meta span {
-  padding: 6px 11px;
-  border: 1px solid var(--highlight);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 65%, transparent);
+.offerings {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.offering {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--txt1) 28%, transparent);
+  color: var(--txt2);
+  font-size: 0.82rem;
+}
+
+.offering strong {
   color: var(--txt1);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 0.9rem;
 }
 
 .extra_info {

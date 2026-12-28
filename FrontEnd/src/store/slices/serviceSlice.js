@@ -9,11 +9,18 @@ function createServiceFormData(service, files = {}) {
   const payload = { ...service };
   delete payload._id;
   delete payload.__v;
+  payload.services = (payload.services || []).map((item) => {
+    const { _draftKey, ...offering } = item;
+    return offering;
+  });
   formData.append("data", JSON.stringify(payload));
 
   if (files.mainImage) formData.append("mainImage", files.mainImage);
   for (const file of files.galleryImages || []) {
-    formData.append("galleryImages", file);
+    formData.append("categoryImages", file);
+  }
+  for (const upload of files.serviceImages || []) {
+    formData.append(upload.fieldName, upload.file);
   }
 
   return formData;

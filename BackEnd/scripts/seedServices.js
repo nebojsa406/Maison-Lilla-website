@@ -13,7 +13,7 @@ async function seedServices() {
 
   for (const service of mockServices) {
     const result = await Service.updateOne(
-      { headline: service.headline },
+      { title: service.title },
       { $setOnInsert: service },
       { upsert: true, runValidators: true },
     );

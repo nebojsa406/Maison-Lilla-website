@@ -129,7 +129,7 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
 
     if (
       !window.confirm(
-        `Delete "${service.headline}"? This permanently removes the service and its uploaded images.${unsavedWarning}`,
+        `Delete "${service.title || service.headline}"? This permanently removes the service collection and its uploaded images.${unsavedWarning}`,
       )
     ) {
       return;
@@ -193,7 +193,7 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
       <header className={styles.header}>
         <p>ADMINISTRATION</p>
         <h1>Manage services</h1>
-        <span>Add, edit, or remove services and their images.</span>
+        <span>Add, edit, or remove service collections, bookable services, and their images.</span>
       </header>
 
       <div className={styles.workspace}>
@@ -227,21 +227,21 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
                       setActiveAction("edit");
                     }}
                   >
-                    {service.mainImage?.url ? (
-                      <img src={service.mainImage.url} alt="" />
+                    {service.mainImageUrl || service.mainImage?.url ? (
+                    <img src={service.mainImageUrl || service.mainImage.url} alt="" />
                     ) : (
                       <div className={styles.image_placeholder}>No image</div>
                     )}
                     <span className={styles.service_card_content}>
-                      <strong>{service.headline}</strong>
-                      <span>€{service.price} · {service.time} min</span>
+                      <strong>{service.title || service.headline}</strong>
+                      <span>{service.services?.length || (service.headline ? 1 : 0)} bookable services</span>
                     </span>
                   </button>
                   <button
                     type="button"
                     className={styles.service_delete_button}
-                    aria-label={`Delete ${service.headline}`}
-                    title={`Delete ${service.headline}`}
+                    aria-label={`Delete ${service.title || service.headline}`}
+                    title={`Delete ${service.title || service.headline}`}
                     disabled={servicesLoading}
                     onClick={() => requestDeleteService(service)}
                   >

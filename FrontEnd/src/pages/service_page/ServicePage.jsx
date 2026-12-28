@@ -4,14 +4,13 @@ import { useOutletContext } from "react-router-dom";
 
 export default function ServicePage() {
   const { services: servicesData } = useOutletContext();
-  console.log("servicesData: ", servicesData)
 
   return (
     <div className={styles.servicePage}>
       <h1>choose a service</h1>
       <div className={styles.gallery_container}>
-        {servicesData.map((service) => (
-          <ServiceCard key={service._id} service={service} />
+        {servicesData.map((category) => (
+          <ServiceCard key={category._id} category={category} />
         ))}
       </div>
     </div>

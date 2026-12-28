@@ -38,7 +38,7 @@ export default function BookingPage() {
   const [showAppointments, setShowAppointments] = useState(false);
 
   //appointment data
-  const [selectedService, setSelectedService] = useState("");
+  const [selectedServiceKey, setSelectedServiceKey] = useState("");
   const [selectedDate, setSelectedDate] = useState(dateToday);
   const [selectedTime, setSelectedTime] = useState("");
   const [fullname, setFullname] = useState("");
@@ -55,17 +55,30 @@ export default function BookingPage() {
         const loadedServices = Array.isArray(serviceData)
           ? serviceData
           : serviceData.services || [];
-        setServices(
-          loadedServices
-            .map((service) => ({
-              serviceName: service.headline || service.serviceName,
-              price:
-                typeof service.price === "number"
-                  ? `€${service.price}`
-                  : service.price,
-            }))
-            .filter((service) => service.serviceName),
-        );
+        setServices(loadedServices.flatMap((category) => {
+          const offerings = Array.isArray(category.services)
+            ? category.services
+            : category.headline
+              ? [category]
+              : [];
+          return offerings.filter((offering) => offering.headline || offering.serviceName)
+            .map((offering, index) => {
+              const name = offering.headline || offering.serviceName;
+              return {
+                key: `${category._id || category.title}:${offering._id || index}:${name}`,
+                categoryId: category._id,
+                serviceId: offering._id,
+                categoryTitle: category.title || "",
+                serviceName: name,
+                label:
+                  category.title && category.title !== name
+                    ? `${category.title} — ${name}`
+                    : name,
+                price: offering.price,
+                time: Number(offering.time) || 30,
+              };
+            });
+        }));
       } catch (error) {
         if (active) {
           toast(error.message || "Failed to load services", {
@@ -112,21 +125,34 @@ export default function BookingPage() {
   const timeSlots = getOpeningTimeSlots(workTimeInfo, selectedDate).map(
     (time) => {
       const timeSlot = getTimeInMinutes(time);
+      const selectedOffering = services.find(
+        (service) => service.key === selectedServiceKey,
+      );
+      const duration = selectedOffering?.time || 30;
 
-      for (const takenTime of takenTimes) {
-        if (
-          selectedDate &&
-          selectedDate !== "" &&
-          selectedDate === takenTime.date.slice(0, 10)
-        ) {
-          if (time === takenTime.time) return { time: time, available: false };
-        }
-      }
+      const overlaps = takenTimes.some((takenTime) => {
+        if (selectedDate !== takenTime.date.slice(0, 10)) return false;
+        const takenStart = getTimeInMinutes(takenTime.time);
+        const takenEnd = takenStart + (Number(takenTime.serviceDuration) || 30);
+        return timeSlot < takenEnd && takenStart < timeSlot + duration;
+      });
+      if (overlaps) return { time, available: false };
 
       if (selectedDate === dateToday && currentTimeInMinutes > timeSlot) {
-        return { time: time, available: false };
+        return { time, available: false };
       }
-      return { time: time, available: true };
+      const fitsSchedule =
+        !selectedOffering ||
+        Array.isArray(workTimeInfo) && workTimeInfo.some((entry) => {
+          if (entry.date !== selectedDate) return false;
+          if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(entry.start) ||
+              !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(entry.end)) return false;
+          return (
+            timeSlot >= getTimeInMinutes(entry.start) &&
+            timeSlot + duration <= getTimeInMinutes(entry.end)
+          );
+        });
+      return { time, available: fitsSchedule };
     },
   );
 
@@ -134,7 +160,7 @@ export default function BookingPage() {
     event.preventDefault();
 
     if (
-      !selectedService ||
+      !selectedServiceKey ||
       !selectedDate ||
       !selectedTime ||
       !fullname.trim() ||
@@ -147,13 +173,30 @@ export default function BookingPage() {
       return;
     }
 
+    const selectedService = services.find(
+      (service) => service.key === selectedServiceKey,
+    );
+    if (!selectedService) {
+      toast("Choose an available service", {
+        className: "errorToast",
+        progressClassName: "errorProgress",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await postAppointment({
         fullname: fullname.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        service: selectedService,
+        service: selectedService.serviceName,
+        ...(selectedService.categoryId && selectedService.serviceId
+          ? {
+              serviceCategoryId: selectedService.categoryId,
+              serviceId: selectedService.serviceId,
+            }
+          : {}),
         time: selectedTime,
         date: selectedDate,
         details: details.trim(),
@@ -265,15 +308,18 @@ export default function BookingPage() {
                     key={index}
                     type="button"
                     className={
-                      selectedService === service.serviceName
+                      selectedServiceKey === service.key
                         ? styles.booking_page_service_btn_selected
                         : styles.booking_page_service_btn
                     }
-                    onClick={() => setSelectedService(service.serviceName)}
+                    onClick={() => {
+                      setSelectedServiceKey(service.key);
+                      setSelectedTime("");
+                    }}
                   >
-                    {service.serviceName}{" "}
+                    {service.label}{" "}
                     <span className={styles.booking_page_service_price}>
-                      {service.price}
+                      €{service.price} · {service.time} min
                     </span>
                   </button>
                 ))

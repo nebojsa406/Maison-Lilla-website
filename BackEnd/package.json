@@ -7,6 +7,7 @@
     "start": "node server.js",
     "seed:info": "node scripts/seedInfo.js",
     "seed:services": "node scripts/seedServices.js",
+    "migrate:services": "node scripts/migrateServices.js",
     "rename-location-collection": "node scripts/renameLocationCollection.js"
   },
   "author": "",

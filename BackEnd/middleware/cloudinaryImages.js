@@ -130,6 +130,7 @@ async function saveWithImages(req, existingDocument, save, allowedFields) {
 
 module.exports = {
   imageUpload,
+  uploadImage,
   saveWithImages,
   deleteImages,
   collectPublicIds,

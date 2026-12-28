@@ -18,9 +18,9 @@
   font-size: 13px;
 }
 
-.image_section {
+.category_image_section {
   display: grid;
-  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  grid-template-columns: minmax(180px, 260px);
   gap: 16px;
 }
 
@@ -241,8 +241,101 @@
   border-top: 1px solid var(--border1);
 }
 
+.offerings_section {
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border1);
+}
+
+.offerings_section h3 {
+  margin: 0;
+  color: var(--txt1);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.offerings_section p {
+  margin: 7px 0 0;
+  color: var(--txt3);
+  font-size: 13px;
+}
+
+.offerings_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.offering_editor {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--border2);
+  border-radius: 9px;
+}
+
+.offering_editor legend {
+  padding: 0 7px;
+  color: var(--txt1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.remove_offering {
+  justify-self: end;
+  padding: 6px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: var(--bg2);
+  color: var(--txt2);
+  cursor: pointer;
+}
+
+.remove_offering:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.offering_image_row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.offering_image {
+  display: grid;
+  width: 96px;
+  height: 72px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--border1);
+  border-radius: 7px;
+  background: var(--bg3);
+  color: var(--txt3);
+  font-size: 11px;
+}
+
+.offering_image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.offering_gallery {
+  display: grid;
+  gap: 10px;
+  color: var(--txt2);
+  font-size: 13px;
+}
+
 @media (max-width: 600px) {
-  .image_section {
+  .category_image_section {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -260,6 +353,15 @@
 
   .gallery_section {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offerings_header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .offering_editor {
+    padding: 14px;
   }
 
   .form_actions {

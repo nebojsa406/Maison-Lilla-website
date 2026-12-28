@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const Appointment = require("../models/appointment");
+const Service = require("../models/services");
+const mongoose = require("mongoose");
 const {
   browseLimiter,
   crudLimiter,
@@ -66,7 +68,7 @@ async function getTakenTimes(req, res, next) {
     }
     const appointments = await Appointment.find(
       { date: { $gte: range.start, $lt: range.end } },
-      { date: 1, time: 1, _id: 0 },
+      { date: 1, time: 1, serviceDuration: 1, _id: 0 },
     ).sort({ time: 1 });
     res.json({ times: appointments });
   } catch (error) {
@@ -94,12 +96,58 @@ router.post("/", crudLimiter, async (req, res, next) => {
     const error = validateAppointment(req.body || {});
     if (error) return res.status(400).json({ message: error });
 
+    let service;
+    let offering;
+    if (req.body.serviceCategoryId || req.body.serviceId) {
+      if (
+        !mongoose.isValidObjectId(req.body.serviceCategoryId) ||
+        !mongoose.isValidObjectId(req.body.serviceId)
+      ) {
+        return res.status(400).json({ message: "valid service selection is required" });
+      }
+      service = await Service.findOne({
+        _id: req.body.serviceCategoryId,
+        "services._id": req.body.serviceId,
+      });
+      offering = service?.services.id(req.body.serviceId);
+    } else {
+      service = await Service.findOne({ "services.headline": req.body.service });
+      offering = service?.services.find(
+        (item) => item.headline === req.body.service.trim(),
+      );
+      if (!offering) {
+        const legacyService = await Service.collection.findOne({
+          headline: req.body.service.trim(),
+        });
+        if (legacyService) {
+          service = legacyService;
+          offering = {
+            headline: legacyService.headline,
+            time: Number(legacyService.time) || 30,
+          };
+        }
+      }
+    }
+
+    if (!offering) {
+      return res.status(400).json({ message: "selected service is no longer available" });
+    }
+
     const range = dateRange(req.body.date.trim());
-    const existing = await Appointment.findOne({
-      date: { $gte: range.start, $lt: range.end },
-      time: req.body.time.trim(),
+    const candidateStart = Number(req.body.time.slice(0, 2)) * 60 + Number(req.body.time.slice(3, 5));
+    const candidateEnd = candidateStart + offering.time;
+    const sameDayAppointments = await Appointment.find(
+      { date: { $gte: range.start, $lt: range.end } },
+      { time: 1, serviceDuration: 1 },
+    );
+    const overlaps = sameDayAppointments.some((appointment) => {
+      const start =
+        Number(appointment.time.slice(0, 2)) * 60 +
+        Number(appointment.time.slice(3, 5));
+      const end = start + (appointment.serviceDuration || 30);
+      return candidateStart < end && start < candidateEnd;
     });
-    if (existing) {
+    if (overlaps) {
       return res.status(409).json({ message: "appointment time is already taken" });
     }
 
@@ -107,7 +155,8 @@ router.post("/", crudLimiter, async (req, res, next) => {
       fullname: req.body.fullname.trim(),
       phone: req.body.phone.trim(),
       email: typeof req.body.email === "string" ? req.body.email.trim() : "",
-      service: req.body.service.trim(),
+      service: `${service.title || service.headline} - ${offering.headline}`,
+      serviceDuration: offering.time,
       date: range.start,
       time: req.body.time.trim(),
       details: typeof req.body.details === "string" ? req.body.details.trim() : "",
