@@ -84,6 +84,7 @@
 }
 
 .offering_image {
+  position: relative;
   display: grid;
   width: 112px;
   height: 84px;
@@ -100,6 +101,60 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.image_actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 5px;
+}
+
+.image_action {
+  box-sizing: border-box;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, white 32%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--txt1);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.image_action svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.image_action span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.image_action:hover {
+  border-color: var(--highlight);
+  background: var(--bg2);
+}
+
+.image_action_remove:hover {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--txtInverse);
+}
+
+.image_action:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
 
 .offering_gallery {
@@ -177,8 +232,7 @@
   color: var(--txtInverse);
 }
 
-.gallery_item button:focus-visible,
-.gallery_add:focus-visible {
+.gallery_item button:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 3px;
 }
@@ -195,6 +249,8 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  position: relative;
+  user-select: none;
   transition:
     border-color 0.18s ease,
     background-color 0.18s ease,
@@ -213,19 +269,25 @@
   line-height: 1;
 }
 
-.gallery_add:hover:not(:disabled) {
+.gallery_add:hover {
   border-color: var(--highlight);
   background: color-mix(in srgb, var(--highlight) 8%, var(--bg2));
   color: var(--txt1);
 }
 
-.gallery_add:disabled {
-  cursor: wait;
-  opacity: 0.6;
+.gallery_add:focus-within {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
 }
 
 .gallery_file_input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .form_actions {

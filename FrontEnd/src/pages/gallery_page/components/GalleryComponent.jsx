@@ -27,14 +27,21 @@ export default function GalleryComponent({ service }) {
         >
           ←
         </button>
+
         <div className={styles.gallery} ref={galleryRef}>
-          <div className={styles.top_container}></div>
-          <div className={styles.bottom_container}></div>
-          <div className={styles.top_container}></div>
-          <div className={styles.bottom_container}></div>
-          <div className={styles.top_container}></div>
-          <div className={styles.bottom_container}></div>
+          {service.galleryImages.map((img, counter) => (
+            <div
+              className={
+                counter % 2 === 1
+                  ? styles.top_container
+                  : styles.bottom_container
+              }
+            >
+              <img className={styles.img} src={img.url} alt="galler page img" />
+            </div>
+          ))}
         </div>
+
         <button
           className={`${styles.arrow} ${styles.next}`}
           type="button"

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useDataStore } from "../../../../store/useDataStore.js";
 import ServiceForm from "./ServiceForm.jsx";
+import ServiceListForm from "./ServiceListForm.jsx";
 import styles from "./ServicesEditor.module.css";
 
 function getOfferings(serviceList) {
@@ -40,6 +41,7 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
     if (
       activeOffering?.parentId === selectedServiceList?._id &&
       (activeOffering.mode === "add" ||
+        activeOffering.mode === "details" ||
         selectedOfferings[activeOffering.index]?._id ===
           activeOffering.offeringId)
     ) {
@@ -133,6 +135,38 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
       draftKey: `new-${++newOfferingCounter.current}`,
     });
   }
+
+  async function editServiceListDetails(serviceList) {
+    if (!(await confirmOfferingNavigation())) return;
+    const latestList =
+      useDataStore
+        .getState()
+        .services.find((item) => item._id === serviceList._id) || serviceList;
+    setSelectedServiceList(latestList);
+    setActiveOffering({
+      parentId: latestList._id,
+      mode: "details",
+    });
+  }
+
+  const handleSaveServiceList = useCallback(async (details, files) => {
+    if (!selectedServiceList) {
+      throw new Error("Select a service list before editing its details");
+    }
+
+    const updated = await updateService(
+      selectedServiceList._id,
+      { ...selectedServiceList, ...details },
+      files,
+    );
+    setSelectedServiceList(updated);
+    setActiveOffering({
+      parentId: updated._id,
+      mode: "details",
+    });
+    toast.success("Service list details updated");
+    return updated;
+  }, [selectedServiceList, setSelectedServiceList, updateService]);
 
   const handleSaveOffering = useCallback(async (offering, files) => {
     if (!selectedServiceList || !activeOfferingForList) {
@@ -304,14 +338,24 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
                   <section className={styles.service_group} key={serviceList._id}>
                     <div className={styles.service_group_heading}>
                       <h3>{serviceList.title || "Services"}</h3>
-                      <button
-                        type="button"
-                        className={styles.add_offering_button}
-                        disabled={servicesLoading}
-                        onClick={() => startAddingOffering(serviceList)}
-                      >
-                        Add service
-                      </button>
+                      <div className={styles.service_group_actions}>
+                        <button
+                          type="button"
+                          className={`${styles.add_offering_button} ${styles.edit_list_button}`}
+                          disabled={servicesLoading}
+                          onClick={() => editServiceListDetails(serviceList)}
+                        >
+                          Edit details
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.add_offering_button}
+                          disabled={servicesLoading}
+                          onClick={() => startAddingOffering(serviceList)}
+                        >
+                          Add service
+                        </button>
+                      </div>
                     </div>
                     {offerings.length === 0 ? (
                       <p className={styles.muted}>No services in this list.</p>
@@ -365,20 +409,30 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
 
         <section className={styles.editor_panel}>
           {selectedServiceList && activeOfferingForList ? (
-            <ServiceForm
-              key={`${activeOfferingForList.parentId}-${activeOfferingForList.mode}-${activeOfferingForList.offeringId || activeOfferingForList.draftKey}`}
-              initialOffering={selectedOffering || {}}
-              offeringIndex={activeOfferingForList.index}
-              isNew={activeOfferingForList.mode === "add"}
-              onSubmit={handleSaveOffering}
-              onDelete={
-                activeOfferingForList.mode === "edit"
-                  ? handleDeleteOffering
-                  : undefined
-              }
-              saving={servicesLoading}
-              onUnsavedChangesChange={reportServiceFormChanges}
-            />
+            activeOfferingForList.mode === "details" ? (
+              <ServiceListForm
+                key={`${activeOfferingForList.parentId}-details`}
+                initialServiceList={selectedServiceList}
+                onSubmit={handleSaveServiceList}
+                saving={servicesLoading}
+                onUnsavedChangesChange={reportServiceFormChanges}
+              />
+            ) : (
+              <ServiceForm
+                key={`${activeOfferingForList.parentId}-${activeOfferingForList.mode}-${activeOfferingForList.offeringId || activeOfferingForList.draftKey}`}
+                initialOffering={selectedOffering || {}}
+                offeringIndex={activeOfferingForList.index}
+                isNew={activeOfferingForList.mode === "add"}
+                onSubmit={handleSaveOffering}
+                onDelete={
+                  activeOfferingForList.mode === "edit"
+                    ? handleDeleteOffering
+                    : undefined
+                }
+                saving={servicesLoading}
+                onUnsavedChangesChange={reportServiceFormChanges}
+              />
+            )
           ) : (
             <p className={styles.empty_selection}>
               {servicesLoading

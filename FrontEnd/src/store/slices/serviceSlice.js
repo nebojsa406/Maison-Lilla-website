@@ -7,6 +7,7 @@ import {
 function createServiceUpdateFormData(service, files = {}) {
   const formData = new FormData();
   const payload = {
+    ...service,
     services: (service.services || []).map((item) => {
       const { _draftKey, ...offering } = item;
       return offering;

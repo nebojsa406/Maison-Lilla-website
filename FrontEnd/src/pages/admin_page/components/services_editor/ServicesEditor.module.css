@@ -113,6 +113,12 @@
   white-space: nowrap;
 }
 
+.service_group_actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
 .add_offering_button {
   flex: 0 0 auto;
   padding: 6px 9px;
@@ -123,6 +129,10 @@
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+}
+
+.edit_list_button {
+  background: var(--bg1);
 }
 
 .add_offering_button:hover:not(:disabled) {

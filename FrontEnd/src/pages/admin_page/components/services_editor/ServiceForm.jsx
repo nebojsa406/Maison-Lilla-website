@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./ServiceForm.module.css";
 import editorStyles from "./ServicesEditor.module.css";
 import { useImagePreviewUrls } from "../../../../components/general/functions/useImagePreviewUrls.js";
@@ -33,11 +33,11 @@ export default function ServiceForm({
   const [mainImageFile, setMainImageFile] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const formRef = useRef(null);
-  const galleryInputRef = useRef(null);
-  const imagePreviews = useImagePreviewUrls({
-    main: mainImageFile,
-    gallery: galleryFiles,
-  });
+  const previewFiles = useMemo(
+    () => ({ main: mainImageFile, gallery: galleryFiles }),
+    [mainImageFile, galleryFiles],
+  );
+  const imagePreviews = useImagePreviewUrls(previewFiles);
 
   function updateField(field, value) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -131,32 +131,56 @@ export default function ServiceForm({
             {mainImageUrl ? (
               <img src={mainImageUrl} alt={`${draft.headline} service`} />
             ) : (
-              <span>No service image</span>
+              <span>No image</span>
+            )}
+            {mainImageUrl && (
+              <div className={styles.image_actions}>
+                <label
+                  className={styles.image_action}
+                  aria-label="Change service image"
+                  title="Change image"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m14.7 6.3 3 3M4 20l4.3-.9L19 8.4a2.1 2.1 0 0 0-3-3L5.3 16.1 4 20Z" />
+                  </svg>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => {
+                      setMainImageFile(event.target.files?.[0] || null);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`${styles.image_action} ${styles.image_action_remove}`}
+                  aria-label="Remove service image"
+                  title="Remove image"
+                  onClick={() => {
+                    setMainImageFile(null);
+                    updateField("mainImage", { url: "", publicId: "" });
+                  }}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
             )}
           </div>
-          <label className={editorStyles.action_button}>
-            {mainImageUrl ? "Change image" : "Add image"}
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(event) => {
-                setMainImageFile(event.target.files?.[0] || null);
-                event.target.value = "";
-              }}
-            />
-          </label>
-          {mainImageUrl && (
-            <button
-              type="button"
-              className={editorStyles.action_button}
-              onClick={() => {
-                setMainImageFile(null);
-                updateField("mainImage", { url: "", publicId: "" });
-              }}
-            >
-              Remove image
-            </button>
+          {!mainImageUrl && (
+            <label className={editorStyles.action_button}>
+              Add image
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => {
+                  setMainImageFile(event.target.files?.[0] || null);
+                  event.target.value = "";
+                }}
+              />
+            </label>
           )}
         </div>
 
@@ -268,31 +292,27 @@ export default function ServiceForm({
                 </button>
               </div>
             ))}
-            <button
-              type="button"
+            <label
               className={styles.gallery_add}
-              onClick={() => galleryInputRef.current?.click()}
-              disabled={saving}
+              aria-label="Choose service gallery photos"
             >
               <span aria-hidden="true">+</span>
               <span>Add photos</span>
-            </button>
-            <input
-              ref={galleryInputRef}
-              className={styles.gallery_file_input}
-              type="file"
-              accept="image/*"
-              multiple
-              tabIndex={-1}
-              aria-label="Choose service gallery photos"
-              onChange={(event) => {
-                setGalleryFiles((current) => [
-                  ...current,
-                  ...Array.from(event.target.files || []),
-                ]);
-                event.target.value = "";
-              }}
-            />
+              <input
+                className={styles.gallery_file_input}
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={saving}
+                onChange={(event) => {
+                  const selectedFiles = Array.from(event.target.files || []);
+                  if (selectedFiles.length) {
+                    setGalleryFiles((current) => [...current, ...selectedFiles]);
+                  }
+                  event.target.value = "";
+                }}
+              />
+            </label>
           </div>
         </div>
       </section>
