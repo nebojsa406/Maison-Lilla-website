@@ -6,14 +6,14 @@
 .header h2 {
   margin: 0;
   color: var(--txt1);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
 .header p {
   margin: 7px 0 0;
   color: var(--txt3);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .editor {
@@ -43,7 +43,7 @@
   border-radius: 8px;
   background: var(--bg3);
   color: var(--txt3);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .main_image img {
@@ -53,14 +53,14 @@
 }
 
 .remove_image {
-  min-height: 42px;
-  padding: 9px 16px;
+  min-height: 48px;
+  padding: 11px 20px;
   border: 1px solid var(--error);
   border-radius: 999px;
   background: var(--error);
   color: var(--txtInverse);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -81,7 +81,7 @@
   gap: 7px;
   min-width: 0;
   color: var(--txt2);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -96,11 +96,11 @@
   background: var(--bg2);
   color: var(--txt1);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fields input {
-  height: 44px;
+  height: 48px;
 }
 
 .fields textarea {
@@ -133,12 +133,12 @@
 
 .gallery_heading strong {
   color: var(--txt1);
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .gallery_heading span {
   color: var(--txt3);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .gallery_grid {
@@ -214,7 +214,7 @@
   background: var(--bg2);
   color: var(--txt2);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   user-select: none;
   transition:

@@ -17,14 +17,14 @@
 .header > p {
   margin: 0 0 8px;
   color: var(--txt3);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
 
 .header h1 {
   margin: 0;
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: clamp(32px, 4vw, 42px);
   font-weight: 600;
   letter-spacing: -0.035em;
 }
@@ -33,7 +33,7 @@
   display: block;
   margin-top: 9px;
   color: var(--txt3);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .workspace {
@@ -64,7 +64,7 @@
 
 .panel_heading h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -75,7 +75,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--bg3);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .service_groups {
@@ -107,7 +107,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--txt2);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -121,13 +121,13 @@
 
 .add_offering_button {
   flex: 0 0 auto;
-  padding: 6px 9px;
+  padding: 8px 11px;
   border: 1px solid var(--border2);
   border-radius: 999px;
   background: var(--bg2);
   color: var(--txt1);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -168,7 +168,7 @@
 
 .service_card_select {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: 72px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -195,8 +195,8 @@
 
 .service_card_select > img,
 .image_placeholder {
-  width: 68px;
-  height: 62px;
+  width: 72px;
+  height: 66px;
   object-fit: cover;
   border-radius: 6px;
 }
@@ -206,7 +206,7 @@
   place-items: center;
   background: var(--bg3);
   color: var(--txt3);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .service_card_content {
@@ -217,7 +217,7 @@
 
 .service_card_content strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -226,19 +226,23 @@
 .muted,
 .empty_selection {
   color: var(--txt3);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .action_button {
-  min-height: 42px;
-  padding: 9px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 22px;
   border: 1px solid var(--border2);
   border-radius: 999px;
   background: var(--bg2);
   color: var(--txt1);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
+  text-align: center;
   text-transform: capitalize;
   cursor: pointer;
 }
@@ -357,5 +361,4 @@
   .editor_panel {
     padding: 16px;
   }
-
 }

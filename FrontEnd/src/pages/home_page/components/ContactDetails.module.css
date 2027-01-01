@@ -1,0 +1,57 @@
+.contact_details {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 4%;
+    margin-top: 80px;
+}
+.middle_card, .side_card {
+    color: inherit;
+    text-decoration: none;
+    background: var(--bg3);
+    padding: 30px;
+    min-width: 300px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.middle_card {
+    min-height: 300px;
+}
+.side_card {
+    min-height: 230px;
+}
+.middle_card h2, .side_card h2 {
+    margin-top: 0;
+    padding: 0;
+}
+.middle_card p, .side_card p {
+    line-height: auto;
+    margin: 2px;
+    padding: 0;
+}
+
+@media (max-width: 760px) {
+    .contact_details {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .middle_card, .side_card {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
+
+@media (min-width: 1440px) {
+    :global(.homepage) .contact_details {
+        width: min(94vw, 100rem);
+        margin-inline: auto;
+        gap: clamp(48px, 5vw, 96px);
+    }
+}

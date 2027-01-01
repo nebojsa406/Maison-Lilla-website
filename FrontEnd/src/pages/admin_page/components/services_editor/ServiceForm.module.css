@@ -6,14 +6,14 @@
 .form_header h2 {
   margin: 0;
   color: var(--txt1);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
 .form_header p {
   margin: 7px 0 0;
   color: var(--txt3);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .offering_editor {
@@ -38,7 +38,7 @@
   gap: 7px;
   min-width: 0;
   color: var(--txt2);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -53,11 +53,11 @@
   background: var(--bg2);
   color: var(--txt1);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .field_grid input {
-  height: 44px;
+  height: 48px;
 }
 
 .field_grid textarea {
@@ -86,15 +86,21 @@
 .offering_image {
   position: relative;
   display: grid;
-  width: 112px;
-  height: 84px;
+  width: 128px;
+  height: 96px;
   overflow: hidden;
   place-items: center;
   border: 1px solid var(--border1);
   border-radius: 8px;
   background: var(--bg3);
   color: var(--txt3);
-  font-size: 12px;
+  font-size: 16px;
+}
+
+.offering_image_row .main_image_upload {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
 }
 
 .offering_image img {
@@ -171,12 +177,12 @@
 
 .gallery_heading strong {
   color: var(--txt1);
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .gallery_heading span {
   color: var(--txt3);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .gallery_grid {
@@ -247,7 +253,7 @@
   background: var(--bg2);
   color: var(--txt2);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   position: relative;
   user-select: none;
@@ -313,7 +319,7 @@
   }
 
   .form_actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   .form_actions button {

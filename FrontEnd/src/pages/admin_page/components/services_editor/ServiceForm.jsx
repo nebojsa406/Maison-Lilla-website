@@ -169,7 +169,9 @@ export default function ServiceForm({
             )}
           </div>
           {!mainImageUrl && (
-            <label className={editorStyles.action_button}>
+            <label
+              className={`${editorStyles.action_button} ${styles.main_image_upload}`}
+            >
               Add image
               <input
                 type="file"
@@ -318,6 +320,13 @@ export default function ServiceForm({
       </section>
 
       <div className={styles.form_actions}>
+        <button
+          type="submit"
+          className={`${editorStyles.action_button} ${editorStyles.action_button_primary}`}
+          disabled={saving}
+        >
+          {saving ? "Saving..." : isNew ? "Add service" : "Save changes"}
+        </button>
         {!isNew && onDelete && (
           <button
             type="button"
@@ -328,13 +337,6 @@ export default function ServiceForm({
             Remove service
           </button>
         )}
-        <button
-          type="submit"
-          className={`${editorStyles.action_button} ${editorStyles.action_button_primary}`}
-          disabled={saving}
-        >
-          {saving ? "Saving..." : isNew ? "Add service" : "Save changes"}
-        </button>
       </div>
     </form>
   );

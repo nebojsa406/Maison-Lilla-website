@@ -391,7 +391,7 @@ export default function ServicesEditor({ onUnsavedChangesChange }) {
                                 <span className={styles.service_card_content}>
                                   <strong>{offering.headline}</strong>
                                   <span>
-                                    €{offering.price} · {offering.time} min
+                                    {offering.price} € · {offering.time} min
                                   </span>
                                 </span>
                               </button>

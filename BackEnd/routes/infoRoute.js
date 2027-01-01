@@ -235,6 +235,44 @@ function cleanUpdates(body) {
   return updates;
 }
 
+function getLocalDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCurrentWorkWeek(workTime, dateToday) {
+  const [year, month, day] = dateToday.split("-").map(Number);
+  const today = new Date(year, month - 1, day);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const weekdays = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+  return weekdays.map((weekday, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    const dateString = getLocalDateString(date);
+    const schedule = Array.isArray(workTime)
+      ? workTime.find((entry) => normalizeDate(entry?.date) === dateString)
+      : null;
+
+    return {
+      day: weekday,
+      start: schedule?.start && schedule?.end ? schedule.start : "",
+      end: schedule?.start && schedule?.end ? schedule.end : "",
+    };
+  });
+}
+
 router.get("/", preventCaching, browseLimiter, async (req, res, next) => {
   try {
     res.json(await Info.find().sort({ _id: 1 }));
@@ -242,6 +280,31 @@ router.get("/", preventCaching, browseLimiter, async (req, res, next) => {
     next(error);
   }
 });
+
+router.get(
+  "/getCurrentWorkWeek",
+  preventCaching,
+  browseLimiter,
+  async (req, res, next) => {
+    try {
+    const dateToday =
+      req.query.date === undefined
+        ? getLocalDateString(new Date())
+        : normalizeDate(req.query.date);
+      if (!dateToday) {
+      return res
+        .status(400)
+        .json({ message: "date must be a valid YYYY-MM-DD date" });
+      }
+
+      const info = await Info.findOne();
+      if (!info) return res.status(404).json({ message: "info not found" });
+      res.json(getCurrentWorkWeek(info.workTime, dateToday));
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get("/current", preventCaching, browseLimiter, async (req, res, next) => {
   try {

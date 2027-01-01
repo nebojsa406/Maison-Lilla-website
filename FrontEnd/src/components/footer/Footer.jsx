@@ -1,22 +1,12 @@
 import styles from "./Footer.module.css";
 import { Link } from "react-router-dom";
 import { useDataStore } from "../../store/useDataStore.js";
-import { getLocalDateString } from "../general/functions/generalFunctions.js";
+import useCurrentWorkWeek from "../../hooks/useCurrentWorkWeek.js";
 import WorkingWeek from "./components/WorkingWeek.jsx";
 
 export default function Footer() {
-  const dateToday = getLocalDateString();
-  const [year, month, date] = dateToday.split("-").map(Number);
-  const day = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ][new Date(year, month - 1, date).getDay()];
   const info = useDataStore((state) => state.info);
+  const { workWeek, loading, error } = useCurrentWorkWeek();
 
   return (
     <footer className={styles.footer}>
@@ -49,9 +39,9 @@ export default function Footer() {
         <div className={styles.footer_section}>
           <h3 className={styles.footer_heading}>WORKING</h3>
           <WorkingWeek
-            day={day}
-            dateToday={dateToday}
-            workTime={info.workTime}
+            workWeek={workWeek}
+            loading={loading}
+            error={error}
             contact={info.contact}
           />
         </div>
